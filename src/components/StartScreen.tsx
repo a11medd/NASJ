@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { derivePaletteFromHex } from '../lib/colorTheme';
 import {
   AVAILABLE_LANGUAGES,
@@ -9,6 +9,7 @@ import {
 } from '../liveConfig';
 import { STUDIO_LANGUAGES, useStudioLang, type StudioLangCode } from '../studioI18n';
 import { BrandLogo } from './BrandLogo';
+import { preloadEnvelopeAssets } from './Envelope';
 import { PRICING_PACKAGES, TEMPLATE_DEMOS, type TemplateDemo } from './StorefrontModal';
 
 interface StartScreenProps {
@@ -32,6 +33,15 @@ export function StartScreen({ onStartStudio }: StartScreenProps) {
   const [selectedTplId, setSelectedTplId] = useState<string>(TEMPLATE_DEMOS[0].id);
   const [tplFilter, setTplFilter] = useState<'all' | 'couples' | 'events'>('all');
   const [selectedPlan, setSelectedPlan] = useState<PlanTier>('vip');
+
+  // Warm the 3 envelope WebP assets + CustomizerPanel chunk in background while user browses templates
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      preloadEnvelopeAssets();
+      void import('./CustomizerPanel');
+    }, 150);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const visibleTemplates = TEMPLATE_DEMOS.filter((t) => tplFilter === 'all' || t.category === tplFilter);
 
@@ -91,7 +101,12 @@ export function StartScreen({ onStartStudio }: StartScreenProps) {
       >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 min-h-16 py-2.5 grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_auto_1fr] items-center gap-x-3 gap-y-1.5">
           <div className="justify-self-start">
-            <BrandLogo size="md" tone="dark" />
+            <BrandLogo
+              size="md"
+              tone="dark"
+              title={st.homeBtnLabel}
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            />
           </div>
 
           <h1
@@ -201,7 +216,7 @@ export function StartScreen({ onStartStudio }: StartScreenProps) {
                     key={key}
                     type="button"
                     onClick={() => setTplFilter(key)}
-                    className="rounded-full px-3 py-1 text-[11px] font-bold cursor-pointer transition duration-150"
+                    className="nasj-btn-hover rounded-full px-3 py-1 text-[11px] font-bold cursor-pointer transition duration-150"
                     style={
                       isActive
                         ? { backgroundColor: '#182437', color: '#F8F4EC', border: '1px solid #C45116' }
@@ -215,7 +230,7 @@ export function StartScreen({ onStartStudio }: StartScreenProps) {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div key={tplFilter} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 nasj-step-enter">
             {visibleTemplates.map((tpl) => {
               const active = selectedTplId === tpl.id;
               return (
@@ -223,7 +238,7 @@ export function StartScreen({ onStartStudio }: StartScreenProps) {
                   key={tpl.id}
                   type="button"
                   onClick={() => setSelectedTplId(tpl.id)}
-                  className="group rounded-2xl overflow-hidden text-start transition duration-150 ease-out active:scale-[0.985] cursor-pointer flex flex-col"
+                  className="nasj-card-hover group rounded-2xl overflow-hidden text-start transition duration-200 ease-out active:scale-[0.985] cursor-pointer flex flex-col"
                   style={{
                     backgroundColor: '#FFFDF9',
                     border: active ? '2px solid #C45116' : '1px solid #D9C7B0',
@@ -320,7 +335,7 @@ export function StartScreen({ onStartStudio }: StartScreenProps) {
                   key={pkg.id}
                   type="button"
                   onClick={() => setSelectedPlan(planKey)}
-                  className="relative rounded-2xl p-6 text-start transition duration-150 ease-out active:scale-[0.99] cursor-pointer"
+                  className="nasj-card-hover relative rounded-2xl p-6 text-start transition duration-200 ease-out active:scale-[0.99] cursor-pointer"
                   style={{
                     backgroundColor: active ? '#FFFDF9' : 'rgba(255, 253, 249, 0.72)',
                     border: active ? '2px solid #182437' : '1px solid #D9C7B0',

@@ -3,6 +3,8 @@ interface BrandLogoProps {
   tone?: 'dark' | 'light';
   showTagline?: boolean;
   tagline?: string;
+  onClick?: () => void;
+  title?: string;
 }
 
 /**
@@ -11,7 +13,14 @@ interface BrandLogoProps {
  * - Signature burnt-orange dot (#C45116 / #F28C45) right after the Arabic word
  * - Hairline beige rule (#D9C7B0) + tracked editorial serif "NASJ"
  */
-export function BrandLogo({ size = 'md', tone = 'dark', showTagline = false, tagline }: BrandLogoProps) {
+export function BrandLogo({
+  size = 'md',
+  tone = 'dark',
+  showTagline = false,
+  tagline,
+  onClick,
+  title,
+}: BrandLogoProps) {
   const isLight = tone === 'light';
   const inkColor = isLight ? '#F8F4EC' : '#182437';
   const dividerColor = isLight ? 'rgba(217, 199, 176, 0.45)' : '#D9C7B0';
@@ -40,7 +49,7 @@ export function BrandLogo({ size = 'md', tone = 'dark', showTagline = false, tag
 
   const barHeight = size === 'lg' ? 'h-7' : size === 'sm' ? 'h-4' : 'h-5';
 
-  return (
+  const lockup = (
     <div className="inline-flex flex-col">
       <div className="inline-flex items-center gap-2.5 select-none" dir="rtl">
         {/* Arabic Ruqaa Wordmark + Signature Orange Dot */}
@@ -94,4 +103,20 @@ export function BrandLogo({ size = 'md', tone = 'dark', showTagline = false, tag
       )}
     </div>
   );
+
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        title={title}
+        aria-label={title || 'NASJ Home'}
+        className="nasj-logo-btn inline-flex items-center text-start bg-transparent border-0 p-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C45116]/40 rounded-lg"
+      >
+        {lockup}
+      </button>
+    );
+  }
+
+  return lockup;
 }

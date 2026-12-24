@@ -66,7 +66,8 @@
 }
 
 html {
-  background: #ffffff;
+  background: #F8F4EC;
+  scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -4095,4 +4096,163 @@ html[data-custom-ar-font="true"][lang="ar"] .timeline-title,
 html[data-custom-ar-font="true"][lang="ar"] .timeline-note,
 html[data-custom-ar-font="true"][lang="ar"] .gratitude-text {
   font-family: var(--font-ar-override);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   NASJ Motion System — Page, Screen, Step & Drawer Transitions
+   + Crisp Hover Micro-Interactions Across All Interactive Elements
+   ════════════════════════════════════════════════════════════════ */
+@keyframes nasjPageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes nasjScreenEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.994);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes nasjStepEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes nasjFadeEnter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes nasjDrawerEnter {
+  from {
+    opacity: 0.7;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.nasj-page-enter {
+  animation: nasjPageEnter 280ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.nasj-screen-enter {
+  animation: nasjScreenEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.nasj-step-enter {
+  animation: nasjStepEnter 210ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.nasj-fade-enter {
+  animation: nasjFadeEnter 180ms ease-out backwards;
+}
+
+.nasj-drawer-enter {
+  animation: nasjDrawerEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* Universal smooth interactive transitions */
+button,
+a,
+select,
+[role="button"] {
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease,
+    color 180ms ease,
+    filter 180ms ease,
+    opacity 180ms ease;
+}
+
+/* Hover micro-interactions on pointer devices (avoids sticky hover on touch) */
+@media (hover: hover) and (pointer: fine) {
+  .nasj-logo-btn:hover {
+    transform: translateY(-1px);
+    opacity: 0.88;
+  }
+
+  .nasj-btn-hover:hover:not(:disabled) {
+    transform: translateY(-1.5px);
+    border-color: #C45116 !important;
+    box-shadow: 0 6px 16px -8px rgba(24, 36, 55, 0.28);
+  }
+
+  .nasj-card-hover:hover {
+    transform: translateY(-4px) !important;
+    border-color: #C45116 !important;
+    box-shadow: 0 18px 34px -16px rgba(24, 36, 55, 0.25) !important;
+  }
+
+  button:hover:not(:disabled):not(.studio-inline-del-btn):not(.studio-card-del-btn),
+  a.btn-foil:hover,
+  select:hover:not(:disabled) {
+    filter: brightness(1.03);
+  }
+
+  button:hover:not(:disabled):not(.nasj-card-hover):not(.nasj-logo-btn):not(.studio-card-del-btn):not(.envelope):not(.rsvp-seal) {
+    transform: translateY(-1px);
+  }
+
+  .guideline:hover,
+  .timeline-item:hover,
+  .countdown-cell:hover {
+    transform: translateY(-2px);
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
+  }
+
+  .dresscode-dot:hover {
+    transform: scale(1.22);
+    box-shadow: 0 0 0 2px rgba(196, 81, 22, 0.45);
+  }
+
+  .editable-hit:hover {
+    outline: 1.5px dashed rgba(196, 81, 22, 0.65);
+    outline-offset: 4px;
+    background-color: rgba(242, 140, 69, 0.08);
+    border-radius: 8px;
+  }
+}
+
+button:active:not(:disabled),
+a:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .nasj-page-enter,
+  .nasj-screen-enter,
+  .nasj-step-enter,
+  .nasj-fade-enter,
+  .nasj-drawer-enter {
+    animation: none !important;
+  }
 }

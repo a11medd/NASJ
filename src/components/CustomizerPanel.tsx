@@ -461,7 +461,12 @@ export function CustomizerPanel({
         >
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <BrandLogo size="sm" tone="dark" />
+              <BrandLogo
+                size="sm"
+                tone="dark"
+                onClick={onBackToStart}
+                title={st.homeBtnLabel}
+              />
               <p className="text-[10.5px] leading-snug truncate mt-0.5" style={{ color: '#5A6475' }}>
                 {st.studioSubtitle}
               </p>
@@ -543,8 +548,8 @@ export function CustomizerPanel({
           </div>
         </div>
 
-        {/* Step Content */}
-        <div className="p-4 space-y-4 flex-1">
+          {/* Step Content */}
+        <div key={step} className="p-4 space-y-4 flex-1 nasj-step-enter">
           {/* ─── STEP 1: Plan, Occasion, Invitation Languages & Names ─── */}
           {step === 1 && (
             <>

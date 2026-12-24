@@ -12,6 +12,24 @@ import envelopeBack from '../assets/envelope-back.webp';
 import leftFlapImg from '../assets/envelope-left-flap.webp';
 import rightFlapImg from '../assets/envelope-right-flap.webp';
 
+export const ENVELOPE_PRELOAD_URLS = [envelopeBack, leftFlapImg, rightFlapImg] as const;
+
+let envelopePreloaded = false;
+
+/** Preloads & decodes the 3 envelope WebP layers into browser cache so entering Studio is instant (0ms). */
+export function preloadEnvelopeAssets() {
+  if (envelopePreloaded || typeof window === 'undefined') return;
+  envelopePreloaded = true;
+  for (const src of ENVELOPE_PRELOAD_URLS) {
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = src;
+    if (typeof img.decode === 'function') {
+      img.decode().catch(() => {});
+    }
+  }
+}
+
 export type Stage = 'sealed' | 'opening' | 'reveal' | 'done';
 
 interface SceneProps {
@@ -112,8 +130,17 @@ export function EnvelopeScene({ stage, geo, ready, studioMode = false, editMode 
             <div className="env-shadow" />
 
             {/* Envelope Back / Interior Liner */}
-            <div className="env-back">
-              <img src={envelopeBack} alt="" className="env-back__img" style={artFilterStyle} draggable={false} />
+            <div className="env-back" style={{ backgroundColor: config.theme.primary }}>
+              <img
+                src={envelopeBack}
+                alt=""
+                className="env-back__img"
+                style={artFilterStyle}
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
+                draggable={false}
+              />
             </div>
 
             {/* "You are cordially invited" announcement */}
@@ -125,14 +152,32 @@ export function EnvelopeScene({ stage, geo, ready, studioMode = false, editMode 
             {/* LEFT FLAP */}
             <div className="env-gate-flap env-gate-flap--left" aria-hidden="true">
               <div className="env-gate-flap__face env-gate-flap__face--front">
-                <img src={leftFlapImg} alt="" className="env-flap-art" style={artFilterStyle} draggable={false} />
+                <img
+                  src={leftFlapImg}
+                  alt=""
+                  className="env-flap-art"
+                  style={artFilterStyle}
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
+                  draggable={false}
+                />
               </div>
             </div>
 
             {/* RIGHT FLAP (with wax seal affixed) */}
             <div className="env-gate-flap env-gate-flap--right">
               <div className="env-gate-flap__face env-gate-flap__face--front" aria-hidden="true">
-                <img src={rightFlapImg} alt="" className="env-flap-art" style={artFilterStyle} draggable={false} />
+                <img
+                  src={rightFlapImg}
+                  alt=""
+                  className="env-flap-art"
+                  style={artFilterStyle}
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
+                  draggable={false}
+                />
               </div>
 
               {/* Wax seal mounted directly ON the right flap — clickable to edit color/initials in Edit Mode */}

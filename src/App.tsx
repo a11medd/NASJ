@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { InlineEditorPopover } from './components/Editable';
-import { EnvelopeScene, type Stage } from './components/Envelope';
+import { EnvelopeScene, preloadEnvelopeAssets, type Stage } from './components/Envelope';
 import { InvitationCard } from './components/InvitationCard';
 import {
   Backdrop,
@@ -128,17 +128,18 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (hasEnvelope) preloadEnvelopeAssets();
     let alive = true;
     const reveal = () => {
       if (alive) setReady(true);
     };
-    const timer = window.setTimeout(reveal, 300);
-    document.fonts?.ready.then(() => window.setTimeout(reveal, 80)).catch(reveal);
+    const timer = window.setTimeout(reveal, 90);
+    document.fonts?.ready.then(reveal).catch(reveal);
     return () => {
       alive = false;
       window.clearTimeout(timer);
     };
-  }, []);
+  }, [hasEnvelope]);
 
   useEffect(() => {
     const onResize = () => {
@@ -178,8 +179,10 @@ export default function App() {
       : view === 'studio' && hasEnvelope && studioScreen === 'envelope' && stage !== 'done';
     document.documentElement.classList.toggle('is-locked', lockScroll);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', stage === 'sealed' ? config.theme.primary : config.theme.bg);
-    if (stage === 'reveal') window.scrollTo(0, 0);
+    if (metaTheme) {
+      metaTheme.setAttribute('content', isGuestView ? config.theme.bg || '#ffffff' : '#F8F4EC');
+    }
+    if (stage === 'reveal') window.scrollTo({ top: 0, behavior: 'smooth' });
     if (stage === 'done') {
       setGeo(computePreviewGeo(isGuestView));
       if (!isGuestView && isPreviewMode && studioScreen === 'envelope') {
@@ -293,81 +296,78 @@ export default function App() {
     );
   }
 
+  const handleReturnHome = useCallback(() => {
+    setMobileDrawerOpen(false);
+    setActiveEdit(null);
+    setIsPreviewMode(false);
+    setView('start');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [setActiveEdit, setIsPreviewMode]);
+
   // 2. Entry Screen: Choose Template & Package -> Launches Studio + Always-Visible Sidebar
   if (view === 'start') {
-    return <StartScreen onStartStudio={handleEnterStudio} />;
+    return (
+      <div key="view-start" className="nasj-page-enter">
+        <StartScreen onStartStudio={handleEnterStudio} />
+      </div>
+    );
   }
 
   // 3. Studio View: Always-Visible Customizer Sidebar + Edit-Only 3 Screens + Single Preview Button
+  // Fixed overlays (Mobile Dock, Drawer, Inline Editor, Photo Modal) live OUTSIDE any animated wrapper
+  // so CSS `transform` animations can NEVER hijack `position: fixed` on mobile Safari/Chrome.
   return (
-    <div dir="ltr" className="min-h-screen w-full lg:grid lg:grid-cols-[360px_1fr] bg-white">
-      <div className="hidden lg:block lg:sticky lg:top-0 lg:h-screen z-[80]">
-        <Suspense fallback={<div className="h-full bg-[#F8F4EC] border-r border-[#D9C7B0]" />}>
-          <CustomizerPanel
-            onPreviewMusic={(url) => {
-              if (hasMusic) music.setSource(url, true);
-            }}
-            onBackToStart={() => {
-              setIsPreviewMode(false);
-              setView('start');
-              window.scrollTo(0, 0);
-            }}
-            onPlanChange={(plan) => {
-              if (plan === 'basic') {
-                music.stop();
-                setStudioScreen('inside');
-                setStage('done');
-              }
-            }}
-            paidVersion={paidVersion}
-            onPaymentVerified={() => setPaidVersion((v) => v + 1)}
-          />
-        </Suspense>
-      </div>
-
-      {mobileDrawerOpen && (
-        <div
-          className="fixed inset-0 z-[120] bg-black/50 backdrop-blur-xs lg:hidden flex"
-          onClick={() => setMobileDrawerOpen(false)}
-        >
-          <div
-            className="w-[min(92vw,360px)] h-full bg-white shadow-2xl relative"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <Suspense fallback={<div className="h-full bg-[#F8F4EC]" />}>
-              <CustomizerPanel
-                onPreviewMusic={(url) => {
-                  if (hasMusic) music.setSource(url, true);
-                }}
-                onBackToStart={() => {
-                  setMobileDrawerOpen(false);
-                  setIsPreviewMode(false);
-                  setView('start');
-                  window.scrollTo(0, 0);
-                }}
-                onPlanChange={(plan) => {
-                  if (plan === 'basic') {
-                    music.stop();
-                    setStudioScreen('inside');
-                    setStage('done');
-                  }
-                }}
-                onCloseMobile={() => setMobileDrawerOpen(false)}
-                paidVersion={paidVersion}
-                onPaymentVerified={() => setPaidVersion((v) => v + 1)}
-              />
-            </Suspense>
-          </div>
+    <>
+      <div key="view-studio" dir="ltr" className="nasj-page-enter min-h-screen w-full lg:grid lg:grid-cols-[360px_1fr] bg-white">
+        <div className="hidden lg:block lg:sticky lg:top-0 lg:h-screen z-[80]">
+          <Suspense fallback={<div className="h-full bg-[#F8F4EC] border-r border-[#D9C7B0]" />}>
+            <CustomizerPanel
+              onPreviewMusic={(url) => {
+                if (hasMusic) music.setSource(url, true);
+              }}
+              onBackToStart={handleReturnHome}
+              onPlanChange={(plan) => {
+                if (plan === 'basic') {
+                  music.stop();
+                  setStudioScreen('inside');
+                  setStage('done');
+                }
+              }}
+              paidVersion={paidVersion}
+              onPaymentVerified={() => setPaidVersion((v) => v + 1)}
+            />
+          </Suspense>
         </div>
-      )}
 
-      <div className="relative min-h-screen overflow-x-clip flex flex-col">
+        <div className="relative min-h-screen overflow-x-clip flex flex-col">
         <div
           dir={studioDir}
-          className="sticky top-0 z-[75] h-[52px] backdrop-blur-md px-3 flex items-center justify-between gap-2 font-sans"
+          className="sticky top-0 z-[75] h-[52px] backdrop-blur-md px-2.5 sm:px-3 flex items-center justify-between gap-1.5 sm:gap-2 font-sans"
           style={{ backgroundColor: 'rgba(248, 244, 236, 0.96)', borderBottom: '1px solid #D9C7B0' }}
         >
-          <div className="flex items-center gap-1 overflow-x-auto">
+          <div className="flex items-center gap-1.5 overflow-x-auto min-w-0">
+            {/* Always-Visible Home Button (especially clear on mobile) */}
+            <button
+              type="button"
+              onClick={handleReturnHome}
+              title={st.homeBtnLabel}
+              aria-label={st.homeBtnLabel}
+              className="nasj-btn-hover shrink-0 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold whitespace-nowrap cursor-pointer transition"
+              style={{
+                backgroundColor: '#FFFDF9',
+                color: '#182437',
+                border: '1px solid #D9C7B0',
+              }}
+            >
+              <svg className="w-3.5 h-3.5 shrink-0 text-[#C45116]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 10.5 12 3l9 7.5" />
+                <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
+              </svg>
+              <span>{st.homeBtnLabel}</span>
+            </button>
+
+            <span aria-hidden="true" className="w-[1px] h-5 shrink-0" style={{ backgroundColor: '#D9C7B0' }} />
+
             {hasEnvelope ? (
               (
                 [
@@ -382,7 +382,7 @@ export default function App() {
                     key={id}
                     type="button"
                     onClick={() => selectStudioScreen(id)}
-                    className="rounded-lg px-3 py-1.5 text-xs font-bold whitespace-nowrap cursor-pointer transition"
+                    className="nasj-btn-hover rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-bold whitespace-nowrap cursor-pointer transition"
                     style={
                       isActive
                         ? { backgroundColor: '#182437', color: '#F8F4EC', border: '1px solid #C45116' }
@@ -395,7 +395,7 @@ export default function App() {
               })
             ) : (
               <span
-                className="rounded-lg px-3 py-1.5 text-xs font-bold"
+                className="rounded-lg px-3 py-1.5 text-xs font-bold whitespace-nowrap"
                 style={{ backgroundColor: '#FFFDF9', color: '#182437', border: '1px solid #D9C7B0' }}
               >
                 {st.basicLiveEditLabel}
@@ -451,7 +451,7 @@ export default function App() {
           </div>
         </div>
 
-        <div dir={dir} className="relative flex-1">
+        <div key={isPreviewMode ? 'preview' : studioScreen} dir={dir} className="relative flex-1 nasj-screen-enter">
           {hasEnvelope && !isPreviewMode && studioScreen === 'reveal_card' ? (
             <Suspense fallback={<div className="min-h-[calc(100vh-52px)] bg-white" />}>
               <RevealCardPreview />
@@ -493,10 +493,45 @@ export default function App() {
         </div>
       </div>
 
-      {/* Mobile Floating Dock: Undo + Customize Pill + Redo */}
+      </div>
+
+      {/* Mobile Drawer — outside animated wrapper so `position: fixed` stays anchored to viewport */}
+      {mobileDrawerOpen && (
+        <div
+          className="fixed inset-0 z-[120] bg-black/50 backdrop-blur-xs lg:hidden flex nasj-fade-enter"
+          onClick={() => setMobileDrawerOpen(false)}
+        >
+          <div
+            className="w-[min(92vw,360px)] h-full bg-white shadow-2xl relative nasj-drawer-enter"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Suspense fallback={<div className="h-full bg-[#F8F4EC]" />}>
+              <CustomizerPanel
+                onPreviewMusic={(url) => {
+                  if (hasMusic) music.setSource(url, true);
+                }}
+                onBackToStart={handleReturnHome}
+                onPlanChange={(plan) => {
+                  if (plan === 'basic') {
+                    music.stop();
+                    setStudioScreen('inside');
+                    setStage('done');
+                  }
+                }}
+                onCloseMobile={() => setMobileDrawerOpen(false)}
+                paidVersion={paidVersion}
+                onPaymentVerified={() => setPaidVersion((v) => v + 1)}
+              />
+            </Suspense>
+          </div>
+        </div>
+      )}
+
+      {/* Mobile Floating Dock: Undo + Customize Pill + Redo — guaranteed fixed to mobile viewport */}
       <div
         dir="ltr"
-        className="lg:hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[95] flex items-center gap-2 font-sans"
+        className="lg:hidden fixed left-1/2 -translate-x-1/2 z-[110] flex items-center gap-2 font-sans"
+        style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 18px)' }}
       >
         <button
           type="button"
@@ -562,6 +597,6 @@ export default function App() {
           <PhotoEditorModal open={photoModalOpen} onClose={() => setPhotoModalOpen(false)} />
         </Suspense>
       )}
-    </div>
+    </>
   );
 }

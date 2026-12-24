@@ -27,6 +27,7 @@ export interface StudioDict {
   studioTitle: string;
   studioSubtitle: string;
   siteLangLabel: string;
+  homeBtnLabel: string;
   changeTemplatePlanBtn: string;
   tabEnvelope: string;
   tabReveal: string;
@@ -251,6 +252,7 @@ const AR: StudioDict = {
   studioTitle: 'نَسج. NASJ',
   studioSubtitle: 'اضغط على أي عنصر في الدعوة وعدّله فورًا',
   siteLangLabel: 'لغة الموقع',
+  homeBtnLabel: 'الرئيسية',
   changeTemplatePlanBtn: 'تغيير القالب أو الباقة',
   tabEnvelope: 'الظرف',
   tabReveal: 'الفتح',
@@ -489,6 +491,7 @@ const EN: StudioDict = {
   studioTitle: 'NASJ · نَسج.',
   studioSubtitle: 'Click any text or icon to edit live',
   siteLangLabel: 'Site Language',
+  homeBtnLabel: 'Home',
   changeTemplatePlanBtn: 'Change Template or Plan',
   tabEnvelope: 'Envelope',
   tabReveal: 'Reveal',
@@ -728,6 +731,7 @@ const FR: StudioDict = {
   studioTitle: 'NASJ · نَسج.',
   studioSubtitle: 'Cliquez sur un texte ou une icône pour modifier',
   siteLangLabel: 'Langue du site',
+  homeBtnLabel: 'Accueil',
   changeTemplatePlanBtn: 'Changer de Modèle / Forfait',
   tabEnvelope: 'Enveloppe',
   tabReveal: 'Ouverture',
