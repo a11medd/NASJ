@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
+import { useLang } from '../i18n';
 import { deriveSealPalette } from '../lib/colorTheme';
 import { blobPath, useSafeId } from '../lib/shapes';
-import { useLiveConfig } from '../liveConfig';
+import { getLoc, useLiveConfig } from '../liveConfig';
 
 /**
  * Dynamic 3D embossed wax seal that harmonizes automatically with the active
@@ -18,6 +19,8 @@ export function WaxSeal({
 }) {
   const uid = useSafeId('seal');
   const { config } = useLiveConfig();
+  const { lang } = useLang();
+  const ampText = getLoc(config.coupleAmpersand, lang, '&');
   const id = (s: string) => `${uid}-${s}`;
   const url = (s: string) => `url(#${id(s)})`;
   const outer = useMemo(() => blobPath(100, 100, 91, 18, 11, 0.075), []);
@@ -158,7 +161,7 @@ export function WaxSeal({
                 paintOrder="stroke"
                 filter={url('emboss')}
               >
-                &amp;
+                {ampText}
               </text>
             </>
           ) : (

@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { getLoc, useLiveConfig } from '../liveConfig';
+import {
+  applyFirstScheduleTimeSync,
+  applyInlineDateSync,
+  applyInlineMonthYearSync,
+  applyInlineTimeSync,
+} from '../lib/dateSync';
 import { downloadIcsEvent } from '../lib/ics';
 import { useCountdown } from '../hooks/useCountdown';
 import type { MusicStatus } from '../hooks/useMusic';
@@ -217,10 +223,11 @@ export function SaveTheDate() {
             <Editable
               id="calendar.monthYear"
               label={isAr ? 'الشهر والسنة' : 'Calendar Month & Year'}
+              editorKind="date"
               as="span"
               className="calendar-month"
               value={monthYear}
-              onChangeText={(v) => setConfig((p) => ({ ...p, monthYear: { ...p.monthYear, [lang]: v } }))}
+              onChangeText={(v) => setConfig((p) => applyInlineMonthYearSync(p, lang, v))}
             >
               {monthYear}
             </Editable>
@@ -249,10 +256,11 @@ export function SaveTheDate() {
           <Editable
             id="calendar.caption"
             label={isAr ? 'تاريخ المناسبة' : 'Date Caption'}
+            editorKind="date"
             as="p"
             className="calendar-caption"
             value={displayDate}
-            onChangeText={(v) => setConfig((p) => ({ ...p, displayDate: { ...p.displayDate, [lang]: v } }))}
+            onChangeText={(v) => setConfig((p) => applyInlineDateSync(p, lang, v))}
           >
             {displayDate}
           </Editable>
@@ -353,14 +361,19 @@ export function Schedule() {
                   <Editable
                     id={`sched.${item.id}.time`}
                     label={isAr ? 'توقيت الفقرة' : 'Event Time'}
+                    editorKind="time"
+                    scheduleItemId={item.id}
                     as="span"
                     className="foil-light"
                     value={item.time}
                     onChangeText={(v) =>
-                      setConfig((p) => ({
-                        ...p,
-                        schedule: p.schedule.map((s) => (s.id === item.id ? { ...s, time: v } : s)),
-                      }))
+                      setConfig((p) => {
+                        const updated = {
+                          ...p,
+                          schedule: p.schedule.map((s) => (s.id === item.id ? { ...s, time: v } : s)),
+                        };
+                        return i === 0 ? applyFirstScheduleTimeSync(updated, v, itemMeridiem) : updated;
+                      })
                     }
                     onAddSibling={addScheduleItem}
                     addSiblingLabel={isAr ? 'إضافة فقرة' : 'Add Event'}
@@ -372,13 +385,20 @@ export function Schedule() {
                   <Editable
                     id={`sched.${item.id}.meridiem`}
                     label={isAr ? 'صباحًا / مساءً' : 'AM / PM'}
+                    editorKind="time"
+                    scheduleItemId={item.id}
                     as="span"
                     value={itemMeridiem}
                     onChangeText={(v) =>
-                      setConfig((p) => ({
-                        ...p,
-                        schedule: p.schedule.map((s) => (s.id === item.id ? { ...s, meridiem: { ...s.meridiem, [lang]: v } } : s)),
-                      }))
+                      setConfig((p) => {
+                        const updated = {
+                          ...p,
+                          schedule: p.schedule.map((s) =>
+                            s.id === item.id ? { ...s, meridiem: { ...s.meridiem, [lang]: v } } : s,
+                          ),
+                        };
+                        return i === 0 ? applyFirstScheduleTimeSync(updated, item.time, v) : updated;
+                      })
                     }
                   >
                     <small>{itemMeridiem}</small>
@@ -500,20 +520,22 @@ export function Venue() {
             <Editable
               id="venue.date"
               label={isAr ? 'تاريخ المكان' : 'Venue Date'}
+              editorKind="date"
               as="p"
               className="venue-meta"
               value={venueDate}
-              onChangeText={(v) => setConfig((p) => ({ ...p, venueDate: { ...p.venueDate, [lang]: v } }))}
+              onChangeText={(v) => setConfig((p) => applyInlineDateSync(p, lang, v))}
             >
               {venueDate}
             </Editable>
             <Editable
               id="venue.time"
               label={isAr ? 'وقت الحفل' : 'Event Time'}
+              editorKind="time"
               as="p"
               className="venue-meta venue-meta--time"
               value={displayTime}
-              onChangeText={(v) => setConfig((p) => ({ ...p, displayTime: { ...p.displayTime, [lang]: v } }))}
+              onChangeText={(v) => setConfig((p) => applyInlineTimeSync(p, lang, v))}
             >
               <>
                 <ClockIcon className="venue-meta__icon" />
@@ -1235,7 +1257,26 @@ export function Footer() {
 
             {/* Date & Venue */}
             <p className="footer-meta text-xs uppercase tracking-[0.2em] text-white/90 mb-5 font-medium">
-              {footerDate} · {venueName}
+              <Editable
+                id="footer.date"
+                label={isAr ? 'تاريخ المناسبة' : 'Event Date'}
+                editorKind="date"
+                as="span"
+                value={footerDate}
+                onChangeText={(v) => setConfig((p) => applyInlineDateSync(p, lang, v))}
+              >
+                {footerDate}
+              </Editable>
+              {' · '}
+              <Editable
+                id="footer.venue"
+                label={isAr ? 'اسم القاعة / المكان' : 'Venue Name'}
+                as="span"
+                value={venueName}
+                onChangeText={(v) => setConfig((p) => ({ ...p, venueName: { ...p.venueName, [lang]: v } }))}
+              >
+                {venueName}
+              </Editable>
             </p>
 
             {/* Share Invitation */}

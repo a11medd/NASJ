@@ -13,6 +13,16 @@ import { CURATED_SONGS, matchCuratedSongs } from '../lib/songLibrary';
 import { applyPlanTransition } from '../lib/planTransition';
 import { AVAILABLE_LANGUAGES, DEFAULT_LIVE_CONFIG, getDefaultPortraitPosition, type OccasionId } from '../liveConfig';
 import { computeGeo } from '../lib/geometry';
+import {
+  applyCalendarPickerSync,
+  applyClockPickerSync,
+  applyFirstScheduleTimeSync,
+  applyInlineDateSync,
+  applyInlineMonthYearSync,
+  applyInlineTimeSync,
+  buildSyncedDateTimePatch,
+} from '../lib/dateSync';
+import { diffSingleLangLocalizedEdits, syncMonogramAndSlugFromNames } from '../lib/autoTranslate';
 import { buildSupportWhatsAppUrl, getVodafoneCashUssd, PRICING_PACKAGES, TEMPLATE_DEMOS } from '../lib/catalog';
 
 const ALL_LANGS = ['en', 'ar', 'fr', 'de', 'es', 'tr', 'it'] as const;
@@ -207,5 +217,92 @@ describe('Plan Integrity & Lossless Upgrade Transitions', () => {
     expect(land.H).toBeLessThanOrEqual(270);
     expect(land.W).toBeLessThanOrEqual(844);
     expect(land.ctaTop).toBeLessThan(land.H);
+  });
+
+  it('synchronizes date & time edits across Hero, Countdown, Calendar, Month/Year, Venue, and all 7 languages', () => {
+    const patch = buildSyncedDateTimePatch('2027-05-22T20:30');
+    expect(patch).not.toBeNull();
+    expect(patch!.calendar).toEqual({ year: 2027, monthIndex: 4, day: 22 });
+    expect(patch!.eventDateISO).toMatch(/^2027-05-22T20:30:00[+-]\d{2}:\d{2}$/);
+    expect(patch!.monthYear?.ar).toBe('مايو ٢٠٢٧');
+    expect(patch!.monthYear?.en).toBe('May 2027');
+    expect(patch!.heroDate?.ar).toContain('٢٢ مايو ٢٠٢٧');
+    expect(patch!.displayDate?.ar).toBe(patch!.heroDate?.ar);
+    expect(patch!.venueDate?.ar).toBe(patch!.heroDate?.ar);
+    expect(patch!.displayTime?.ar).toBe('الساعة ٨:٣٠ مساءً');
+    expect(patch!.displayTime?.en).toBe('8:30 PM');
+
+    const inlineSynced = applyInlineDateSync(DEFAULT_LIVE_CONFIG, 'ar', 'الجمعة، ٢٥ يونيو ٢٠٢٧');
+    expect(inlineSynced.calendar).toEqual({ year: 2027, monthIndex: 5, day: 25 });
+    expect(inlineSynced.monthYear.ar).toBe('يونيو ٢٠٢٧');
+    expect(inlineSynced.heroDate.ar).toBe('الجمعة، ٢٥ يونيو ٢٠٢٧');
+    expect(inlineSynced.displayDate.ar).toBe('الجمعة، ٢٥ يونيو ٢٠٢٧');
+    expect(inlineSynced.venueDate.ar).toBe('الجمعة، ٢٥ يونيو ٢٠٢٧');
+    expect(inlineSynced.heroDate.en).toContain('June 25, 2027');
+    expect(inlineSynced.eventDateISO.startsWith('2027-06-25T')).toBe(true);
+
+    // Year 2030 edited in Calendar Month & Year OR spaced slash format updates Countdown & all dates to 2030!
+    const year2030Month = applyInlineMonthYearSync(DEFAULT_LIVE_CONFIG, 'ar', 'سبتمبر ٢٠٣٠');
+    expect(year2030Month.calendar.year).toBe(2030);
+    expect(year2030Month.eventDateISO.startsWith('2030-09-')).toBe(true);
+    expect(year2030Month.heroDate.ar).toContain('٢٠٣٠');
+    expect(year2030Month.heroDate.en).toContain('2030');
+
+    const spaced2030 = applyInlineDateSync(DEFAULT_LIVE_CONFIG, 'ar', '18 / 9 / 2030');
+    expect(spaced2030.calendar).toEqual({ year: 2030, monthIndex: 8, day: 18 });
+    expect(spaced2030.eventDateISO.startsWith('2030-09-18T')).toBe(true);
+
+    // Inline time edit updates Countdown ISO time and all 7 languages
+    const timeSynced = applyInlineTimeSync(DEFAULT_LIVE_CONFIG, 'ar', 'الساعة ٩:٠٠ مساءً');
+    expect(timeSynced.eventDateISO).toContain('T21:00:00');
+    expect(timeSynced.displayTime.en).toBe('9:00 PM');
+
+    // Auto-translate diff detector triggers strictly on single-language edits
+    const singleEditNext = {
+      ...DEFAULT_LIVE_CONFIG,
+      groom: { ...DEFAULT_LIVE_CONFIG.groom, ar: 'أحمد' },
+    };
+    const edits = diffSingleLangLocalizedEdits(DEFAULT_LIVE_CONFIG, singleEditNext);
+    expect(edits).toHaveLength(1);
+    expect(edits[0].srcLang).toBe('ar');
+    expect(edits[0].value).toBe('أحمد');
+    expect(edits[0].targetLangs).toContain('en');
+
+    // Open future years (e.g. 2050, 2100) and MM/YYYY calculate accurately without 20xx cap
+    const year2100 = applyInlineDateSync(DEFAULT_LIVE_CONFIG, 'en', '15/10/2100');
+    expect(year2100.calendar).toEqual({ year: 2100, monthIndex: 9, day: 15 });
+    expect(year2100.eventDateISO.startsWith('2100-10-15T')).toBe(true);
+
+    const mmYyyy = applyInlineMonthYearSync(DEFAULT_LIVE_CONFIG, 'en', '11/2045');
+    expect(mmYyyy.calendar.year).toBe(2045);
+    expect(mmYyyy.calendar.monthIndex).toBe(10);
+
+    // First schedule slot time syncs back to Venue Time & Countdown
+    const schedSync = applyFirstScheduleTimeSync(DEFAULT_LIVE_CONFIG, '9:15', 'مساءً');
+    expect(schedSync.eventDateISO).toContain('T21:15:00');
+    expect(schedSync.displayTime.en).toBe('9:15 PM');
+
+    // Name changes auto-sync Wax Seal / Card Monogram initials & share slug
+    const renamed = syncMonogramAndSlugFromNames(DEFAULT_LIVE_CONFIG, {
+      ...DEFAULT_LIVE_CONFIG,
+      groom: { ...DEFAULT_LIVE_CONFIG.groom, en: 'Ahmed' },
+      bride: { ...DEFAULT_LIVE_CONFIG.bride, en: 'Aya' },
+    });
+    expect(renamed.monogramLeft).toBe('A');
+    expect(renamed.monogramRight).toBe('A');
+    expect(renamed.slug).toBe('ahmed-aya');
+
+    // Interactive Calendar & Clock pickers sync exact year/month/day + hour/min/sec/AM-PM
+    const pickedDate = applyCalendarPickerSync(DEFAULT_LIVE_CONFIG, { year: 2030, monthIndex: 11, day: 25 });
+    expect(pickedDate.calendar).toEqual({ year: 2030, monthIndex: 11, day: 25 });
+    expect(pickedDate.eventDateISO.startsWith('2030-12-25T')).toBe(true);
+    expect(pickedDate.monthYear.ar).toBe('ديسمبر ٢٠٣٠');
+    expect(pickedDate.heroDate.en).toContain('December 25, 2030');
+
+    const pickedClock = applyClockPickerSync(pickedDate, { hours24: 21, minutes: 45, seconds: 30 });
+    expect(pickedClock.eventDateISO).toContain('T21:45:30');
+    expect(pickedClock.displayTime.ar).toBe('الساعة ٩:٤٥:٣٠ مساءً');
+    expect(pickedClock.displayTime.en).toBe('9:45:30 PM');
+    expect(pickedClock.schedule[0].time).toBe('9:45:30');
   });
 });

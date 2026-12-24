@@ -8,6 +8,7 @@ export function useCountdown(targetISO: string) {
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
+    setNow(Date.now());
     if (!target || Date.now() >= target) return;
     let timer = 0;
     const tick = () => {

@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { flushAutoTranslations } from './lib/autoTranslate';
 import { getLoc, useLiveConfig, type LanguageOption } from './liveConfig';
 
 export type Lang = string;
@@ -190,6 +191,7 @@ export function LangProvider({ children }: { children: ReactNode }) {
   const switchLang = useCallback(
     (next: Lang) => {
       if (busy.current || next === activeLanguage.code) return;
+      flushAutoTranslations();
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         setLang(next);
         return;

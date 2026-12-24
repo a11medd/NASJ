@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLang } from '../i18n';
+import { applyInlineDateSync } from '../lib/dateSync';
 import { getLoc, useLiveConfig } from '../liveConfig';
 import { useStudioLang } from '../studioI18n';
 import { Editable } from './Editable';
@@ -148,10 +149,11 @@ export function InvitationCard() {
           <Editable
             id="hero.date"
             label={isAr ? 'تاريخ الغلاف' : 'Hero Date'}
+            editorKind="date"
             as="p"
             className="hero-date"
             value={heroDate}
-            onChangeText={(v) => setLocField('heroDate', v)}
+            onChangeText={(v) => setConfig((prev) => applyInlineDateSync(prev, lang, v))}
           >
             {heroDate}
           </Editable>

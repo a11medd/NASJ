@@ -2,6 +2,12 @@ import { useMemo, useRef, useState } from 'react';
 import { useLang } from '../i18n';
 import { derivePaletteFromHex } from '../lib/colorTheme';
 import { applyLiveThemeToDom } from '../lib/liveDomTheme';
+import {
+  applyCalendarPickerSync,
+  applyClockPickerSync,
+  extractClockFromIso,
+} from '../lib/dateSync';
+import { EditorialCalendarPicker, EditorialTimePicker } from './DateTimePickers';
 import { applyPlanTransition } from '../lib/planTransition';
 import {
   fetchPreviewForCuratedSong,
@@ -115,6 +121,7 @@ export function CustomizerPanel({
   const [step, setStep] = useState<StudioStep>('details');
   const [detailsTab, setDetailsTab] = useState<DetailsSubTab>('texts');
   const [designTab, setDesignTab] = useState<DesignSubTab>('style');
+  const [openSidebarPicker, setOpenSidebarPicker] = useState<'none' | 'date' | 'time'>('none');
   const [addLangCode, setAddLangCode] = useState('fr');
 
   // Song Library + Cross-Language Search
@@ -604,22 +611,63 @@ export function CustomizerPanel({
 
                 <div className={cardCls}>
                   <p className="text-xs font-bold text-[#182437]">{st.s2DateVenueTitle}</p>
-                  <div>
+                  <div className="space-y-2">
                     <label className={labelCls}>{st.s2EventDateLabel}</label>
-                    <input
-                      dir="ltr"
-                      type="datetime-local"
-                      className={inputCls}
-                      value={config.eventDateISO.slice(0, 16)}
-                      onChange={(e) => {
-                        if (!e.target.value) return;
-                        const dt = new Date(e.target.value);
-                        update({
-                          eventDateISO: `${e.target.value}:00+02:00`,
-                          calendar: { year: dt.getFullYear(), monthIndex: dt.getMonth(), day: dt.getDate() },
-                        });
-                      }}
-                    />
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setOpenSidebarPicker((p) => (p === 'date' ? 'none' : 'date'))}
+                        aria-expanded={openSidebarPicker === 'date'}
+                        className="nasj-pressable flex items-center justify-between gap-1.5 rounded-xl border px-2.5 py-2 text-[11px] font-bold transition cursor-pointer"
+                        style={
+                          openSidebarPicker === 'date'
+                            ? { backgroundColor: '#C45116', color: '#F8F4EC', borderColor: '#C45116' }
+                            : { backgroundColor: '#F8F4EC', color: '#182437', borderColor: '#D9C7B0' }
+                        }
+                      >
+                        <span className="truncate">{getLoc(config.displayDate, lang)}</span>
+                        <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <rect x="3" y="4" width="18" height="18" rx="2" />
+                          <path d="M16 2v4M8 2v4M3 10h18" />
+                        </svg>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setOpenSidebarPicker((p) => (p === 'time' ? 'none' : 'time'))}
+                        aria-expanded={openSidebarPicker === 'time'}
+                        className="nasj-pressable flex items-center justify-between gap-1.5 rounded-xl border px-2.5 py-2 text-[11px] font-bold transition cursor-pointer"
+                        style={
+                          openSidebarPicker === 'time'
+                            ? { backgroundColor: '#C45116', color: '#F8F4EC', borderColor: '#C45116' }
+                            : { backgroundColor: '#F8F4EC', color: '#182437', borderColor: '#D9C7B0' }
+                        }
+                      >
+                        <span className="truncate">{getLoc(config.displayTime, lang)}</span>
+                        <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <circle cx="12" cy="12" r="9" />
+                          <path d="M12 7v5l3 2" />
+                        </svg>
+                      </button>
+                    </div>
+
+                    {openSidebarPicker === 'date' && (
+                      <div className="nasj-step-enter">
+                        <EditorialCalendarPicker
+                          value={config.calendar}
+                          onChange={(nextDate) => setConfig((prev) => applyCalendarPickerSync(prev, nextDate))}
+                        />
+                      </div>
+                    )}
+
+                    {openSidebarPicker === 'time' && (
+                      <div className="nasj-step-enter">
+                        <EditorialTimePicker
+                          value={extractClockFromIso(config.eventDateISO)}
+                          onChange={(nextClock) => setConfig((prev) => applyClockPickerSync(prev, nextClock))}
+                        />
+                      </div>
+                    )}
                   </div>
 
                   {config.languages.map((l) => (

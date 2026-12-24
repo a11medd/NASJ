@@ -7,6 +7,7 @@ import graduationCover from './assets/occasions/graduation.jpg';
 import katbKetabCover from './assets/occasions/katb_ketab.jpg';
 import weddingCover from './assets/occasions/wedding.jpg';
 import { buildInvitationFaviconDataUrl, setDocumentFavicon } from './lib/favicon';
+import { scheduleAutoTranslations, syncMonogramAndSlugFromNames } from './lib/autoTranslate';
 import { extractShortSlugFromLocation, fetchPublishedInvitation } from './lib/cloudBackend';
 import { COMMON_INVITE_LOC, OCCASION_I18N } from './lib/inviteTranslations';
 import { applyLiveThemeToDom } from './lib/liveDomTheme';
@@ -874,6 +875,8 @@ export interface ActiveEditTarget {
   onChangeSwatchColor?: (hex: string) => void;
   iconValue?: GlyphName;
   onChangeIcon?: (icon: GlyphName) => void;
+  editorKind?: 'date' | 'time';
+  scheduleItemId?: string;
   rect: { top: number; left: number; width: number; height: number };
 }
 
@@ -987,17 +990,24 @@ export function LiveConfigProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const setConfig = useCallback((next: LiveConfig | ((prev: LiveConfig) => LiveConfig)) => {
-    setHistory((h) => {
-      const resolved = typeof next === 'function' ? next(h.present) : next;
-      if (resolved === h.present) return h;
-      return {
-        past: [...h.past.slice(-(MAX_HISTORY - 1)), h.present],
-        present: resolved,
-        future: [],
-      };
-    });
-  }, []);
+  const setConfig = useCallback(
+    (next: LiveConfig | ((prev: LiveConfig) => LiveConfig)) => {
+      setHistory((h) => {
+        const rawResolved = typeof next === 'function' ? next(h.present) : next;
+        if (rawResolved === h.present) return h;
+        const resolved = !isGuestView ? syncMonogramAndSlugFromNames(h.present, rawResolved) : rawResolved;
+        if (!isGuestView && resolved.languages.length > 1) {
+          scheduleAutoTranslations(h.present, resolved, setConfigRaw);
+        }
+        return {
+          past: [...h.past.slice(-(MAX_HISTORY - 1)), h.present],
+          present: resolved,
+          future: [],
+        };
+      });
+    },
+    [isGuestView, setConfigRaw],
+  );
 
   // Debounced Auto-Save Draft to localStorage in Studio mode
   useEffect(() => {

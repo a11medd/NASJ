@@ -1,9 +1,17 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { deriveHarmoniousThemeFromElementColor, derivePaletteFromHex } from '../lib/colorTheme';
+import {
+  applyCalendarPickerSync,
+  applyClockPickerSync,
+  applyScheduleItemClockSync,
+  extractClockFromIso,
+  extractClockFromScheduleItem,
+} from '../lib/dateSync';
 import { applyLiveElementColorToDom, applyLiveThemeToDom } from '../lib/liveDomTheme';
-import { FONT_OPTIONS, useLiveConfig } from '../liveConfig';
+import { FONT_OPTIONS, getLoc, useLiveConfig } from '../liveConfig';
 import { useLang } from '../i18n';
 import { useStudioLang } from '../studioI18n';
+import { EditorialCalendarPicker, EditorialTimePicker } from './DateTimePickers';
 import { GuidelineGlyph, SUGGESTED_ICONS, type GlyphName } from './Ornaments';
 import { ProColorPicker } from './ProColorPicker';
 
@@ -20,6 +28,8 @@ interface EditableProps {
   isSeal?: boolean;
   iconValue?: GlyphName;
   onChangeIcon?: (icon: GlyphName) => void;
+  editorKind?: 'date' | 'time';
+  scheduleItemId?: string;
   as?: 'span' | 'div' | 'p' | 'h1' | 'h2' | 'h3';
   className?: string;
   style?: CSSProperties;
@@ -39,6 +49,8 @@ export function Editable({
   isSeal = false,
   iconValue,
   onChangeIcon,
+  editorKind,
+  scheduleItemId,
   as = 'span',
   className = '',
   style,
@@ -104,6 +116,8 @@ export function Editable({
       isSeal,
       iconValue,
       onChangeIcon,
+      editorKind,
+      scheduleItemId,
       rect: {
         top: rect.top,
         left: rect.left,
@@ -639,6 +653,66 @@ export function InlineEditorPopover() {
         </div>
       ) : (
         <>
+          {/* Interactive Calendar Picker when clicking ANY Date element */}
+          {activeEdit.editorKind === 'date' && (
+            <div className="mb-3">
+              <span className="block text-[11px] font-bold text-[#182437] mb-1.5">
+                {isAr ? 'اختر اليوم والشهر والسنة' : 'Pick Day, Month & Year'}
+              </span>
+              <EditorialCalendarPicker
+                value={config.calendar}
+                onChange={(nextDate) => {
+                  setConfig((prev) => {
+                    const synced = applyCalendarPickerSync(prev, nextDate);
+                    const updatedVal =
+                      activeEdit.id === 'calendar.monthYear'
+                        ? getLoc(synced.monthYear, activeLanguage.code)
+                        : getLoc(synced.displayDate, activeLanguage.code);
+                    setActiveEdit({ ...activeEdit, value: updatedVal });
+                    return synced;
+                  });
+                }}
+              />
+            </div>
+          )}
+
+          {/* Interactive Clock Picker (Hour / Minute / Second / AM-PM) when clicking ANY Time element */}
+          {activeEdit.editorKind === 'time' && (() => {
+            const schedItem = activeEdit.scheduleItemId
+              ? config.schedule.find((s) => s.id === activeEdit.scheduleItemId)
+              : null;
+            const currentClock = schedItem
+              ? extractClockFromScheduleItem(schedItem.time, getLoc(schedItem.meridiem, activeLanguage.code))
+              : extractClockFromIso(config.eventDateISO);
+            return (
+              <div className="mb-3">
+                <span className="block text-[11px] font-bold text-[#182437] mb-1.5">
+                  {isAr ? 'اختر الساعة والدقائق والثواني' : 'Pick Hour, Minutes & Seconds'}
+                </span>
+                <EditorialTimePicker
+                  value={currentClock}
+                  onChange={(nextClock) => {
+                    setConfig((prev) => {
+                      const synced = activeEdit.scheduleItemId
+                        ? applyScheduleItemClockSync(prev, activeEdit.scheduleItemId, nextClock)
+                        : applyClockPickerSync(prev, nextClock);
+                      const nextSched = activeEdit.scheduleItemId
+                        ? synced.schedule.find((s) => s.id === activeEdit.scheduleItemId)
+                        : null;
+                      const updatedVal = nextSched
+                        ? activeEdit.id.endsWith('.meridiem')
+                          ? getLoc(nextSched.meridiem, activeLanguage.code)
+                          : nextSched.time
+                        : getLoc(synced.displayTime, activeLanguage.code);
+                      setActiveEdit({ ...activeEdit, value: updatedVal });
+                      return synced;
+                    });
+                  }}
+                />
+              </div>
+            );
+          })()}
+
           {activeEdit.onChangeText && (
             <div className="mb-3">
               <label className="block text-[11px] font-semibold text-stone-600 mb-1">
