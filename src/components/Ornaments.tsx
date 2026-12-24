@@ -76,37 +76,6 @@ export function Divider({ className = '' }: SvgProps) {
   );
 }
 
-/** Filigree ornament for the inner corners of the ivory card */
-export function CornerFlourish({ className = '' }: SvgProps) {
-  const id = useSafeId('cf');
-
-  return (
-    <svg className={className} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="var(--brand-primary-dark, #1F281F)" />
-          <stop offset="0.35" stopColor="var(--brand-accent, #4A5D30)" />
-          <stop offset="0.62" stopColor="var(--brand-primary, #2D3A2E)" />
-          <stop offset="1" stopColor="var(--brand-accent, #4A5D30)" />
-        </linearGradient>
-      </defs>
-      <g stroke={`url(#${id})`} strokeLinecap="round" strokeLinejoin="round">
-        <path d="M5 31C5 16.5 16.5 5 31 5" strokeWidth="0.95" />
-        <path d="M12 22.5C12 16.5 16.5 12 22.5 12C26.6 12 28.2 15.4 26.3 17.6C24.6 19.5 21.6 18.4 22.3 16.2" strokeWidth="0.85" />
-        <path d="M31 5C36 5 39.6 6.6 43 10" strokeWidth="0.7" />
-        <path d="M5 31C5 36 6.6 39.6 10 43" strokeWidth="0.7" />
-      </g>
-      <g fill={`url(#${id})`}>
-        <path d="M31.5 8.6C34.4 6.4 38.3 6.6 40.8 8.8 37.8 9.9 34.7 10.1 31.5 8.6Z" />
-        <path d="M8.6 31.5C6.4 34.4 6.6 38.3 8.8 40.8 9.9 37.8 10.1 34.7 8.6 31.5Z" />
-        <path d="M3 0.8 5.2 3 3 5.2 0.8 3Z" />
-        <circle cx="44" cy="12" r="1" />
-        <circle cx="12" cy="44" r="1" />
-      </g>
-    </svg>
-  );
-}
-
 /** Thin hand-drawn flourish (inherits currentColor) */
 export function Flourish({ className = '', style }: SvgProps) {
   return (
@@ -122,15 +91,6 @@ export function PinIcon({ className = '' }: SvgProps) {
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M12 21.5s-6.5-6.2-6.5-11.3A6.5 6.5 0 0 1 12 3.7a6.5 6.5 0 0 1 6.5 6.5c0 5.1-6.5 11.3-6.5 11.3Z" />
       <circle cx="12" cy="10.2" r="2.4" />
-    </svg>
-  );
-}
-
-export function WhatsAppIcon({ className = '' }: SvgProps) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M12.04 2.5a9.44 9.44 0 0 0-8.1 14.28L2.5 21.5l4.86-1.4A9.44 9.44 0 1 0 12.04 2.5Zm0 17.2a7.74 7.74 0 0 1-3.95-1.08l-.28-.17-2.88.83.85-2.8-.19-.29a7.76 7.76 0 1 1 6.45 3.51Z" />
-      <path d="M16.3 13.9c-.23-.12-1.38-.68-1.6-.76-.21-.08-.37-.12-.52.12-.16.23-.6.76-.73.91-.14.16-.27.18-.5.06-.23-.12-.98-.36-1.87-1.15-.69-.62-1.16-1.38-1.3-1.61-.13-.23-.01-.36.1-.47.11-.11.23-.27.35-.41.12-.14.16-.23.23-.39.08-.16.04-.29-.02-.41-.06-.12-.52-1.26-.72-1.72-.19-.45-.38-.39-.52-.4h-.45a.86.86 0 0 0-.62.29c-.21.23-.82.8-.82 1.95s.84 2.26.96 2.42c.12.16 1.65 2.52 4 3.53.56.24 1 .39 1.34.5.56.18 1.07.15 1.48.09.45-.07 1.38-.56 1.57-1.11.2-.55.2-1.02.14-1.11-.06-.1-.21-.16-.44-.27Z" />
     </svg>
   );
 }
@@ -153,16 +113,6 @@ function ThemeDefs({ id }: { id: string }) {
         <stop offset="1" stopColor="var(--brand-primary-dark, #1F281F)" />
       </linearGradient>
     </defs>
-  );
-}
-
-export function StarMark({ className = '' }: SvgProps) {
-  const id = useSafeId('st');
-  return (
-    <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
-      <ThemeDefs id={id} />
-      <path d="M12 1.5C12.7 8 16 11.3 22.5 12 16 12.7 12.7 16 12 22.5 11.3 16 8 12.7 1.5 12 8 11.3 11.3 8 12 1.5Z" fill={`url(#${id})`} />
-    </svg>
   );
 }
 

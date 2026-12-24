@@ -23,6 +23,7 @@
 @media (max-width: 1023px) {
   .top-controls.top-controls--studio {
     position: absolute;
+    top: 16px !important;
   }
 }
 
@@ -116,22 +117,6 @@ a,
   overflow: hidden;
   pointer-events: none;
   background: #ffffff;
-}
-
-.backdrop__texture {
-  display: none;
-}
-
-.backdrop__spot {
-  display: none;
-}
-
-.backdrop__vignette {
-  display: none;
-}
-
-.dust {
-  display: none;
 }
 
 /* ════════════════════════════════════════════════════════════════
@@ -812,16 +797,16 @@ html[lang="ar"] .scene-eyebrow {
   }
 }
 
-/* Atmospheric Top and Bottom Gradients */
+/* Atmospheric Top and Bottom Gradients — crisp headline contrast strictly above faces */
 .hero-gradient-top {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  height: clamp(230px, 40svh, 360px);
+  height: clamp(240px, 38svh, 350px);
   background: linear-gradient(180deg,
-      rgba(14, 18, 16, 0.56) 0%,
-      rgba(14, 18, 16, 0.28) 52%,
+      rgba(14, 18, 16, 0.66) 0%,
+      rgba(14, 18, 16, 0.36) 46%,
       rgba(14, 18, 16, 0) 100%);
   pointer-events: none;
   z-index: 2;
@@ -844,14 +829,14 @@ html[lang="ar"] .scene-eyebrow {
   z-index: 2;
 }
 
-/* Overlaid Typography on the Hero — positioned in the open sky above the couple */
+/* Overlaid Typography on the Hero — clear below top-controls & strictly above faces */
 .hero-fullscreen__content {
   position: relative;
   z-index: 4;
   width: 100%;
   max-width: 900px;
   margin: 0 auto;
-  padding: clamp(68px, 9.5svh, 108px) clamp(16px, 5vw, 40px) 0;
+  padding: clamp(74px, 9svh, 98px) clamp(16px, 5vw, 40px) 0;
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -1185,23 +1170,29 @@ html[lang="ar"] .hero-date {
 }
 
 .torn-divider--footer {
-  position: relative;
-  top: auto;
-  transform: none;
-  height: clamp(38px, 5vw, 58px);
-  margin: -1px 0 -2px !important;
-  background-color: #2D3A2E;
-  overflow: hidden;
+  position: absolute;
+  top: 0;
+  left: 0 !important;
+  right: 0 !important;
+  transform: translateY(-98%);
+  height: clamp(38px, 5vw, 56px);
+  margin: 0 !important;
+  background-color: transparent !important;
+  overflow: visible;
   z-index: 10;
   pointer-events: none;
 }
 
+.torn-divider--footer .torn-divider__main {
+  fill: var(--brand-primary, #2D3A2E) !important;
+}
+
 .torn-divider--footer svg {
-  filter: none;
+  filter: drop-shadow(0 -3px 6px rgba(0, 0, 0, 0.08));
 }
 
 .section.gratitude {
-  padding-bottom: clamp(36px, 5vw, 52px);
+  padding-bottom: clamp(64px, 8vw, 92px);
 }
 
 .section>*:not(.torn-divider) {
@@ -1741,9 +1732,11 @@ html[lang="ar"] .calendar-btn {
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
+  align-items: center;
+  text-align: center;
   height: 100%;
-  padding: 28px 18px 24px;
+  padding: 28px 20px 26px;
   border-radius: 18px;
   background: #ffffff;
   border: 1px solid rgba(45, 58, 46, 0.12);
@@ -1757,6 +1750,7 @@ html[lang="ar"] .calendar-btn {
   width: 48px;
   height: 48px;
   margin: 0 auto;
+  flex-shrink: 0;
   border-radius: 50%;
   color: #2D3A2E;
   border: 1.5px solid rgba(45, 58, 46, 0.22);
@@ -1770,23 +1764,26 @@ html[lang="ar"] .calendar-btn {
 }
 
 .guideline-title {
-  margin-top: 14px;
+  margin-top: 16px;
+  margin-bottom: 0;
   font-family: var(--font-cinzel);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.22em;
-  padding-left: 0.22em;
+  letter-spacing: 0.18em;
+  padding-left: 0.18em;
   color: #2D3A2E;
   text-transform: uppercase;
+  line-height: 1.35;
 }
 
 .guideline-text {
-  margin: 8px auto 0;
-  max-width: 32ch;
+  margin: 12px auto 0;
+  max-width: 26ch;
   font-family: var(--font-garamond);
-  font-size: 15.5px;
-  line-height: 1.55;
+  font-size: 16px;
+  line-height: 1.72;
   color: #4A5D30;
+  text-wrap: balance;
 }
 
 /* ── Buttons ── */
@@ -3512,8 +3509,7 @@ body {
 }
 
 .scene.stage-sealed .envelope,
-.footer-luxury,
-.torn-divider--footer {
+.footer-luxury {
   background-color: var(--brand-primary) !important;
 }
 
@@ -3852,22 +3848,24 @@ body {
   background-color: var(--brand-bg, #ffffff) !important;
 }
 
-.section:nth-of-type(odd) {
+/* Clean 2-Shade Alternating Rhythm Across ALL Templates:
+   Intro ("دعوة زفاف") = Light (var(--brand-bg))
+   Odd sections (Countdown, Schedule, Moments, 7...) = Shaded (11% primary tint)
+   Even sections (Calendar, Venue, Gratitude, 8...) = Light (var(--brand-bg)) */
+.page > .section:nth-of-type(odd) {
+  --section-bg: color-mix(in srgb, var(--brand-primary) 11%, var(--brand-bg, #ffffff));
+  background: var(--section-bg) !important;
+}
+.page > .section:nth-of-type(odd) .torn-divider__main {
+  fill: color-mix(in srgb, var(--brand-primary) 11%, var(--brand-bg, #ffffff)) !important;
+}
+
+.page > .section:nth-of-type(even) {
   --section-bg: var(--brand-bg, #ffffff);
-  background-color: var(--brand-bg, #ffffff) !important;
+  background: var(--section-bg) !important;
 }
-
-.section:nth-of-type(even) {
-  --section-bg: var(--brand-surface-alt, #f8faf7);
-  background-color: var(--brand-surface-alt, #f8faf7) !important;
-}
-
-.section:nth-of-type(odd) .torn-divider__main {
+.page > .section:nth-of-type(even) .torn-divider__main {
   fill: var(--brand-bg, #ffffff) !important;
-}
-
-.section:nth-of-type(even) .torn-divider__main {
-  fill: var(--brand-surface-alt, #f8faf7) !important;
 }
 
 /* ════════════════════════════════════════════════════════════════
@@ -3880,6 +3878,19 @@ body {
   transition: outline-color 0.15s ease, background-color 0.15s ease;
   outline: 1.5px dashed transparent;
   outline-offset: 3px;
+}
+
+/* Guarantee EVERY Invitation Medallion & Icon Stays Perfectly Circular (Even When Editable!) */
+.venue-medallion,
+.venue-medallion.editable-target,
+.guideline-medallion,
+.guideline-medallion.editable-target,
+.dresscode-dot,
+.dresscode-dot.editable-target,
+.calendar-day.is-wedding,
+.rsvp-seal {
+  border-radius: 9999px !important;
+  aspect-ratio: 1 / 1;
 }
 
 .editable-target:hover {
@@ -4004,13 +4015,13 @@ body {
   position: absolute;
   top: 8px;
   right: 8px;
-  width: 24px;
-  height: 24px;
+  width: 30px;
+  height: 30px;
   border-radius: 999px;
   border: 1px solid rgba(185, 28, 28, 0.25);
   background: rgba(254, 242, 242, 0.95);
   color: #b91c1c;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -4033,7 +4044,7 @@ body {
 
 @media (min-width: 1024px) {
   .scene.scene--studio {
-    left: 360px;
+    left: 380px;
   }
 }
 
@@ -4105,7 +4116,16 @@ html[data-custom-ar-font="true"][lang="ar"] .gratitude-text {
 @keyframes nasjPageEnter {
   from {
     opacity: 0;
-    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes nasjScreenEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -4113,21 +4133,10 @@ html[data-custom-ar-font="true"][lang="ar"] .gratitude-text {
   }
 }
 
-@keyframes nasjScreenEnter {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.994);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
 @keyframes nasjStepEnter {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(5px);
   }
   to {
     opacity: 1;
@@ -4146,8 +4155,8 @@ html[data-custom-ar-font="true"][lang="ar"] .gratitude-text {
 
 @keyframes nasjDrawerEnter {
   from {
-    opacity: 0.7;
-    transform: translateX(-18px);
+    opacity: 0.75;
+    transform: translateX(-14px);
   }
   to {
     opacity: 1;
@@ -4156,92 +4165,131 @@ html[data-custom-ar-font="true"][lang="ar"] .gratitude-text {
 }
 
 .nasj-page-enter {
-  animation: nasjPageEnter 280ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: nasjPageEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .nasj-screen-enter {
-  animation: nasjScreenEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: nasjScreenEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .nasj-step-enter {
-  animation: nasjStepEnter 210ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: nasjStepEnter 190ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .nasj-fade-enter {
-  animation: nasjFadeEnter 180ms ease-out backwards;
+  animation: nasjFadeEnter 160ms ease-out backwards;
 }
 
 .nasj-drawer-enter {
-  animation: nasjDrawerEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: nasjDrawerEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
-/* Universal smooth interactive transitions */
+/* Universal calm interactive transitions */
 button,
 a,
 select,
 [role="button"] {
   transition:
-    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 180ms ease,
-    border-color 180ms ease,
-    background-color 180ms ease,
-    color 180ms ease,
-    filter 180ms ease,
-    opacity 180ms ease;
+    transform 170ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 170ms ease,
+    border-color 170ms ease,
+    background-color 170ms ease,
+    color 170ms ease,
+    opacity 170ms ease;
 }
 
-/* Hover micro-interactions on pointer devices (avoids sticky hover on touch) */
+/* Quiet hover feedback on pointer devices + tactile orange press feel on ALL devices */
 @media (hover: hover) and (pointer: fine) {
   .nasj-logo-btn:hover {
+    opacity: 0.84;
     transform: translateY(-1px);
-    opacity: 0.88;
   }
 
   .nasj-btn-hover:hover:not(:disabled) {
     transform: translateY(-1.5px);
     border-color: #C45116 !important;
-    box-shadow: 0 6px 16px -8px rgba(24, 36, 55, 0.28);
+    box-shadow: 0 8px 18px -10px rgba(24, 36, 55, 0.25);
+  }
+
+  .nasj-btn-navy:hover:not(:disabled) {
+    background-color: #C45116 !important;
+    border-color: #C45116 !important;
+    box-shadow: 0 10px 22px -10px rgba(196, 81, 22, 0.48);
+  }
+
+  .nasj-btn-orange:hover:not(:disabled) {
+    background-color: #D45B1D !important;
+    border-color: #F28C45 !important;
+    box-shadow: 0 10px 22px -10px rgba(196, 81, 22, 0.5);
+  }
+
+  .nasj-pay-btn:hover:not(:disabled) {
+    transform: translateY(-1.5px);
+    box-shadow: 0 12px 24px -10px rgba(24, 36, 55, 0.35);
   }
 
   .nasj-card-hover:hover {
-    transform: translateY(-4px) !important;
+    transform: translateY(-3px);
     border-color: #C45116 !important;
-    box-shadow: 0 18px 34px -16px rgba(24, 36, 55, 0.25) !important;
-  }
-
-  button:hover:not(:disabled):not(.studio-inline-del-btn):not(.studio-card-del-btn),
-  a.btn-foil:hover,
-  select:hover:not(:disabled) {
-    filter: brightness(1.03);
-  }
-
-  button:hover:not(:disabled):not(.nasj-card-hover):not(.nasj-logo-btn):not(.studio-card-del-btn):not(.envelope):not(.rsvp-seal) {
-    transform: translateY(-1px);
-  }
-
-  .guideline:hover,
-  .timeline-item:hover,
-  .countdown-cell:hover {
-    transform: translateY(-2px);
-    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
+    box-shadow: 0 16px 32px -20px rgba(196, 81, 22, 0.26);
   }
 
   .dresscode-dot:hover {
-    transform: scale(1.22);
+    transform: scale(1.18);
     box-shadow: 0 0 0 2px rgba(196, 81, 22, 0.45);
   }
 
   .editable-hit:hover {
-    outline: 1.5px dashed rgba(196, 81, 22, 0.65);
+    outline: 1.5px dashed rgba(196, 81, 22, 0.55);
     outline-offset: 4px;
-    background-color: rgba(242, 140, 69, 0.08);
+    background-color: rgba(242, 140, 69, 0.07);
     border-radius: 8px;
   }
 }
 
+/* Mobile & Touch Card Tactile Hover / Tap-and-Release Spring Animation */
+.nasj-card-hover {
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease;
+  will-change: transform;
+}
+
+.nasj-card-hover:active {
+  transform: translateY(-3px) scale(0.982);
+  border-color: #C45116 !important;
+  box-shadow: 0 16px 32px -16px rgba(196, 81, 22, 0.34);
+  transition-duration: 110ms;
+}
+
+/* Tactile Press-Down Feel & Navy -> Orange Shift Across ALL Devices (Touch & Mouse) */
 button:active:not(:disabled),
-a:active {
-  transform: scale(0.97);
+a:active,
+.nasj-pressable:active:not(:disabled) {
+  transform: scale(0.955) !important;
+  transition-duration: 90ms !important;
+}
+
+.nasj-btn-navy:active:not(:disabled) {
+  background-color: #C45116 !important;
+  border-color: #C45116 !important;
+}
+
+.nasj-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.nasj-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .nasj-scroll-fade {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14px, #000 calc(100% - 14px), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 14px, #000 calc(100% - 14px), transparent 100%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

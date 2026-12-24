@@ -37,7 +37,7 @@ async function sendTelegramReviewAlert(params: {
   transactionRef: string;
   receiptUrl: string;
 }): Promise<{ ok: boolean; messageId?: number; error?: string }> {
-  const methodLabel = params.method === "vodafone_cash" ? "فودافون كاش (Vodafone Cash)" : "إنستاباي (InstaPay)";
+  const methodLabel = params.method === "vodafone_cash" ? "محفظة إلكترونية (E-Wallet)" : "إنستاباي (InstaPay)";
   const caption = [
     "🧾 <b>طلب دفع جديد — نَسج. NASJ</b>",
     "",

@@ -26,8 +26,8 @@ export interface Dict {
 const CHROME_DICTS: Record<string, Omit<Dict, 'docTitle' | 'toggle' | 'openAria'>> = {
   en: {
     hero: { amp: '&', scrollDown: 'Scroll down to view the invitation' },
-    countdown: { aria: 'Countdown to the wedding', units: ['Days', 'Hours', 'Minutes', 'Seconds'], done: 'Today, we celebrate' },
-    calendar: { aria: 'Save the date', weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], weddingDay: 'Our wedding day' },
+    countdown: { aria: 'Countdown to the event', units: ['Days', 'Hours', 'Minutes', 'Seconds'], done: 'Today, we celebrate' },
+    calendar: { aria: 'Save the date', weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], weddingDay: 'Event day' },
     schedule: { aria: 'Schedule' },
     venue: { aria: 'Venue' },
     guidelines: { aria: 'Moments together' },
@@ -37,8 +37,8 @@ const CHROME_DICTS: Record<string, Omit<Dict, 'docTitle' | 'toggle' | 'openAria'
   },
   ar: {
     hero: { amp: '&', scrollDown: 'انتقل إلى تفاصيل الدعوة' },
-    countdown: { aria: 'العد التنازلي لحفل الزفاف', units: ['أيام', 'ساعات', 'دقائق', 'ثوانٍ'], done: 'اليوم نحتفل' },
-    calendar: { aria: 'احفظوا التاريخ', weekdays: ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'], weddingDay: 'يوم زفافنا' },
+    countdown: { aria: 'العد التنازلي للمناسبة', units: ['أيام', 'ساعات', 'دقائق', 'ثوانٍ'], done: 'اليوم نحتفل' },
+    calendar: { aria: 'احفظوا التاريخ', weekdays: ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'], weddingDay: 'يوم المناسبة' },
     schedule: { aria: 'البرنامج' },
     venue: { aria: 'القاعة' },
     guidelines: { aria: 'لحظات تجمعنا' },
@@ -121,7 +121,7 @@ interface LangValue {
 const LangContext = createContext<LangValue | null>(null);
 
 export function LangProvider({ children }: { children: ReactNode }) {
-  const { config } = useLiveConfig();
+  const { config, isGuestView } = useLiveConfig();
   const languages = config.languages.length > 0 ? config.languages : [{ code: 'en', name: 'English', shortLabel: 'EN', dir: 'ltr' as const }];
 
   const [lang, setLang] = useState<Lang>(() => {
@@ -174,16 +174,18 @@ export function LangProvider({ children }: { children: ReactNode }) {
   }, [activeLanguage, nextLanguage, config.groom, config.bride, config.inviteTitle, config.showCoupleAmpersand]);
 
   useEffect(() => {
-    const html = document.documentElement;
-    html.lang = activeLanguage.code;
-    html.dir = activeLanguage.dir;
-    document.title = dict.docTitle;
+    if (isGuestView) {
+      const html = document.documentElement;
+      html.lang = activeLanguage.code;
+      html.dir = activeLanguage.dir;
+      document.title = dict.docTitle;
+    }
     try {
       window.localStorage.setItem(STORAGE_KEY, activeLanguage.code);
     } catch {
       /* ignore */
     }
-  }, [activeLanguage, dict.docTitle]);
+  }, [isGuestView, activeLanguage, dict.docTitle]);
 
   const switchLang = useCallback(
     (next: Lang) => {

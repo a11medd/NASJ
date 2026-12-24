@@ -11,11 +11,11 @@ export function downloadIcsEvent(opts: {
   const ics = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Event Pro//Wedding Invitation//EN",
+    'PRODID:-//NASJ//Digital Invitation//EN',
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "BEGIN:VEVENT",
-    `UID:${Date.now()}@eventpro.local`,
+    `UID:${Date.now()}@nasj.app`,
     `DTSTAMP:${fmt(new Date())}`,
     `DTSTART:${fmt(start)}`,
     `DTEND:${fmt(end)}`,
@@ -30,7 +30,7 @@ export function downloadIcsEvent(opts: {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = opts.filename || "wedding-invitation.ics";
+  a.download = opts.filename || "nasj-invitation.ics";
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);

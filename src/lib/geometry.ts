@@ -39,8 +39,8 @@ export function computeGeo({ vw, vh }: { vw: number; vh: number }): Geo {
     W = vw;
     H = vh;
   } else if (isShortLandscape) {
-    // Landscape phone / short screen: keep vertical gatefold proportion inside viewport height
-    H = Math.max(240, Math.round(vh * 0.88));
+    // Landscape phone / short screen: keep vertical gatefold proportion safely inside viewport height
+    H = Math.max(196, Math.round(vh * 0.86));
     W = Math.min(Math.round(H / 1.56), Math.round(vw * 0.86));
   } else {
     // Tablet & Desktop (portrait or landscape)
@@ -72,16 +72,4 @@ export function computeGeo({ vw, vh }: { vw: number; vh: number }): Geo {
   const drop = Math.round(vh * 0.95);
 
   return { W, H, flapH, vTip, seal, sealTop, ctaTop, cardW, innerW, k, cardLeft, cardTop, cardHpx, rise, shift, drop };
-}
-
-export function insetTrianglePoints(W: number, h: number, d: number) {
-  const L = Math.hypot(W / 2, h);
-  const nx = h / L;
-  const ny = -(W / 2) / L;
-  const t0 = (-d * ny) / h;
-  const x0 = t0 * (W / 2) + d * nx;
-  const t1 = (W / 2 - d * nx) / (W / 2);
-  const yTip = t1 * h + d * ny;
-  const f = (n: number) => n.toFixed(1);
-  return `${f(x0)},0 ${f(W / 2)},${f(yTip)} ${f(W - x0)},0`;
 }

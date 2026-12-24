@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildShortSlug } from '../lib/cloudBackend';
+import { buildShareableShortUrl, buildShortSlug } from '../lib/cloudBackend';
 import {
   buildEnvelopeColorMatrix,
   deriveHarmoniousThemeFromElementColor,
@@ -10,7 +10,10 @@ import {
 } from '../lib/colorTheme';
 import { COMMON_INVITE_LOC, OCCASION_I18N } from '../lib/inviteTranslations';
 import { CURATED_SONGS, matchCuratedSongs } from '../lib/songLibrary';
-import type { OccasionId } from '../liveConfig';
+import { applyPlanTransition } from '../lib/planTransition';
+import { AVAILABLE_LANGUAGES, DEFAULT_LIVE_CONFIG, getDefaultPortraitPosition, type OccasionId } from '../liveConfig';
+import { computeGeo } from '../lib/geometry';
+import { buildSupportWhatsAppUrl, getVodafoneCashUssd, PRICING_PACKAGES, TEMPLATE_DEMOS } from '../lib/catalog';
 
 const ALL_LANGS = ['en', 'ar', 'fr', 'de', 'es', 'tr', 'it'] as const;
 const ALL_OCCASIONS: OccasionId[] = [
@@ -113,9 +116,96 @@ describe('Egyptian, Arabic & English Cross-Language Song Library', () => {
 });
 
 describe('Cloud Short-Link Slug Generator', () => {
-  it('generates clean URL-safe short slugs with order suffix', () => {
+  it('generates clean URL-safe short slugs with order suffix and /i/:slug production share URLs for WhatsApp OG previews', () => {
     const slug = buildShortSlug('Karim & Nour!!', 'INV-AB4821');
     expect(slug).toBe('karim-nour-4821');
     expect(slug).toMatch(/^[a-z0-9-]+$/);
+    expect(buildShareableShortUrl('https://nasj-seven.vercel.app', slug)).toBe(
+      'https://nasj-seven.vercel.app/i/karim-nour-4821',
+    );
+    expect(buildShareableShortUrl('http://localhost:5174', slug)).toBe(
+      'http://localhost:5174/?i=karim-nour-4821',
+    );
+  });
+});
+
+describe('Plan Integrity & Lossless Upgrade Transitions', () => {
+  it('preserves exact Basic (499 EGP) and VIP (899 EGP) pricing packages and all 7 templates', () => {
+    expect(PRICING_PACKAGES).toHaveLength(2);
+    expect(PRICING_PACKAGES.find((p) => p.id === 'basic')?.priceEgp).toBe(499);
+    expect(PRICING_PACKAGES.find((p) => p.id === 'vip')?.priceEgp).toBe(899);
+    expect(TEMPLATE_DEMOS).toHaveLength(7);
+  });
+
+  it('preserves 100% of shared user customizations when upgrading from Basic to VIP', () => {
+    const customizedBasic = {
+      ...DEFAULT_LIVE_CONFIG,
+      plan: 'basic' as const,
+      occasion: 'engagement' as const,
+      languages: [AVAILABLE_LANGUAGES[1]], // Arabic single language
+      groom: { ...DEFAULT_LIVE_CONFIG.groom, ar: 'عمر', en: 'Omar' },
+      bride: { ...DEFAULT_LIVE_CONFIG.bride, ar: 'سلمى', en: 'Salma' },
+      venueName: { ...DEFAULT_LIVE_CONFIG.venueName, ar: 'قاعة النيل الملكية', en: 'Royal Nile Hall' },
+      eventDateISO: '2027-06-15T19:30:00+02:00',
+      portraitUrl: 'https://cdn.example.com/custom-cover.jpg',
+      portraitPosition: { x: 50, y: 42, zoom: 1.15 },
+      theme: { ...DEFAULT_LIVE_CONFIG.theme, primary: '#182437', bg: '#faf7f2' },
+      fonts: { ...DEFAULT_LIVE_CONFIG.fonts, arabic: "'Amiri', serif" },
+      elementStyles: { 'hero.names': { color: '#C45116', scale: 1.1 } },
+      music: { ...DEFAULT_LIVE_CONFIG.music, enabled: false },
+    };
+
+    const upgraded = applyPlanTransition(customizedBasic, 'vip');
+    expect(upgraded.plan).toBe('vip');
+    expect(upgraded.music.enabled).toBe(true);
+    expect(upgraded.occasion).toBe('engagement');
+    expect(upgraded.groom.ar).toBe('عمر');
+    expect(upgraded.bride.ar).toBe('سلمى');
+    expect(upgraded.venueName.ar).toBe('قاعة النيل الملكية');
+    expect(upgraded.eventDateISO).toBe('2027-06-15T19:30:00+02:00');
+    expect(upgraded.portraitUrl).toBe('https://cdn.example.com/custom-cover.jpg');
+    expect(upgraded.portraitPosition?.y).toBe(42);
+    expect(upgraded.portraitPosition?.zoom).toBe(1.15);
+    expect(upgraded.theme.primary).toBe('#182437');
+    expect(upgraded.theme.bg).toBe('#faf7f2');
+    expect(upgraded.fonts.arabic).toBe("'Amiri', serif");
+    expect(upgraded.elementStyles['hero.names']?.color).toBe('#C45116');
+    expect(upgraded.languages[0].code).toBe('ar');
+  });
+
+  it('enforces single language and disabled music when switching to Basic without losing shared edits', () => {
+    const vipWithEdits = {
+      ...DEFAULT_LIVE_CONFIG,
+      plan: 'vip' as const,
+      languages: [AVAILABLE_LANGUAGES[1], AVAILABLE_LANGUAGES[0]],
+      groom: { ...DEFAULT_LIVE_CONFIG.groom, ar: 'طارق' },
+      music: { ...DEFAULT_LIVE_CONFIG.music, enabled: true },
+    };
+
+    const downgraded = applyPlanTransition(vipWithEdits, 'basic');
+    expect(downgraded.plan).toBe('basic');
+    expect(downgraded.languages).toHaveLength(1);
+    expect(downgraded.languages[0].code).toBe('ar');
+    expect(downgraded.music.enabled).toBe(false);
+    expect(downgraded.groom.ar).toBe('طارق');
+  });
+
+  it('enforces "دعوة + النوع + اللون" naming format, valid portrait headroom framing, and valid wallet USSD across all 7 templates', () => {
+    for (const tpl of TEMPLATE_DEMOS) {
+      expect(tpl.names.ar.startsWith('دعوة '), tpl.id).toBe(true);
+      expect(tpl.names.en.endsWith('Invitation'), tpl.id).toBe(true);
+      const pos = getDefaultPortraitPosition(tpl.occasion);
+      expect(pos.y).toBeGreaterThanOrEqual(20);
+      expect(pos.y).toBeLessThanOrEqual(50);
+    }
+    expect(getVodafoneCashUssd(899)).toMatch(/^tel:\*9\*7\*\d+\*899%23$/);
+    expect(buildSupportWhatsAppUrl('مرحباً')).toMatch(/^https:\/\/api\.whatsapp\.com\/send\?phone=201099561048&text=/);
+  });
+
+  it('keeps envelope geometry safely inside short landscape phone viewports without bottom clipping', () => {
+    const land = computeGeo({ vw: 844, vh: 270 });
+    expect(land.H).toBeLessThanOrEqual(270);
+    expect(land.W).toBeLessThanOrEqual(844);
+    expect(land.ctaTop).toBeLessThan(land.H);
   });
 });

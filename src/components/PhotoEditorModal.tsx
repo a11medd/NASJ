@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../i18n';
-import { getLoc, getOccasionCoverImage, useLiveConfig } from '../liveConfig';
+import { getDefaultPortraitPosition, getLoc, getOccasionCoverImage, useLiveConfig } from '../liveConfig';
 import { useStudioLang } from '../studioI18n';
 
 export function buildOgCropFromDataUrl(dataUrl: string): Promise<string> {
@@ -35,14 +35,38 @@ export function buildOgCropFromDataUrl(dataUrl: string): Promise<string> {
   });
 }
 
+function compressCoverDataUrl(dataUrl: string): Promise<string> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 1600;
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      if (scale === 1 && dataUrl.length <= 750_000) return resolve(dataUrl);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return resolve(dataUrl);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const compressed = canvas.toDataURL('image/jpeg', 0.88);
+      resolve(compressed.length < dataUrl.length ? compressed : dataUrl);
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
+
 export async function readPhotoFileAsConfigPatch(file: File): Promise<{ portraitUrl: string; ogImageUrl: string } | null> {
   return new Promise((resolve) => {
     const reader = new FileReader();
     reader.onload = async () => {
       if (typeof reader.result === 'string') {
-        const dataUrl = reader.result;
-        const ogCrop = await buildOgCropFromDataUrl(dataUrl);
-        resolve({ portraitUrl: dataUrl, ogImageUrl: ogCrop });
+        const rawDataUrl = reader.result;
+        const [portraitUrl, ogCrop] = await Promise.all([
+          compressCoverDataUrl(rawDataUrl),
+          buildOgCropFromDataUrl(rawDataUrl),
+        ]);
+        resolve({ portraitUrl, ogImageUrl: ogCrop });
       } else {
         resolve(null);
       }
@@ -59,19 +83,29 @@ export function PhotoEditorModal({ open, onClose }: { open: boolean; onClose: ()
   const fileRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const activePhoto = config.portraitUrl || getOccasionCoverImage(config.occasion);
-  const pos = config.portraitPosition || { x: 50, y: 78, zoom: 1 };
-  const isDefaultPos = pos.x === 50 && pos.y === 78 && pos.zoom === 1;
+  const defaultPos = getDefaultPortraitPosition(config.occasion);
+  const pos = config.portraitPosition || defaultPos;
+  const isDefaultPos = pos.x === defaultPos.x && pos.y === defaultPos.y && pos.zoom === defaultPos.zoom;
 
   const updatePos = (patch: Partial<{ x: number; y: number; zoom: number }>) => {
     setConfig((prev) => ({
       ...prev,
       portraitPosition: {
-        x: prev.portraitPosition?.x ?? 50,
-        y: prev.portraitPosition?.y ?? 78,
-        zoom: prev.portraitPosition?.zoom ?? 1,
+        x: prev.portraitPosition?.x ?? defaultPos.x,
+        y: prev.portraitPosition?.y ?? defaultPos.y,
+        zoom: prev.portraitPosition?.zoom ?? defaultPos.zoom,
         ...patch,
       },
     }));
@@ -100,6 +134,9 @@ export function PhotoEditorModal({ open, onClose }: { open: boolean; onClose: ()
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={st.photoModalTitle}
         className={`w-full max-w-md max-h-[92vh] overflow-y-auto rounded-3xl bg-[#FFFDF9] shadow-2xl border border-[#D9C7B0] p-5 font-sans space-y-4 ${
           studioDir === 'rtl' ? 'text-right' : 'text-left'
         }`}
@@ -113,6 +150,7 @@ export function PhotoEditorModal({ open, onClose }: { open: boolean; onClose: ()
           <button
             type="button"
             onClick={onClose}
+            aria-label={st.closePreviewBtn}
             className="rounded-xl px-2.5 py-1 text-sm font-bold text-[#5A6475] hover:bg-[#F8F4EC] hover:text-[#182437] cursor-pointer"
           >
             ×
@@ -193,7 +231,7 @@ export function PhotoEditorModal({ open, onClose }: { open: boolean; onClose: ()
             {!isDefaultPos && (
               <button
                 type="button"
-                onClick={() => updatePos({ x: 50, y: 78, zoom: 1 })}
+                onClick={() => updatePos(defaultPos)}
                 className="shrink-0 text-[10.5px] font-bold text-[#C45116] hover:underline cursor-pointer"
               >
                 {st.photoResetFrame}
@@ -217,7 +255,7 @@ export function PhotoEditorModal({ open, onClose }: { open: boolean; onClose: ()
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 items-end">
             <div className="space-y-1">
               <div className="flex items-center justify-between text-[10.5px] text-[#182437]">
                 <span>{st.photoPosYLabel}</span>
@@ -261,7 +299,7 @@ export function PhotoEditorModal({ open, onClose }: { open: boolean; onClose: ()
                   ...prev,
                   portraitUrl: '',
                   ogImageUrl: '',
-                  portraitPosition: { x: 50, y: 78, zoom: 1 },
+                  portraitPosition: getDefaultPortraitPosition(prev.occasion),
                 }))
               }
               className="rounded-xl border border-red-200 bg-red-50 text-red-700 px-3.5 py-2 text-xs font-bold hover:bg-red-100 cursor-pointer"

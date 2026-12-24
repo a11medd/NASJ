@@ -1,11 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
-import babyShowerCover from './assets/occasions/baby_shower.webp';
-import birthdayCover from './assets/occasions/birthday.webp';
-import customCover from './assets/occasions/custom.webp';
-import engagementCover from './assets/occasions/engagement.webp';
-import graduationCover from './assets/occasions/graduation.webp';
-import katbKetabCover from './assets/occasions/katb_ketab.webp';
-import weddingCover from './assets/occasions/wedding.webp';
+import babyShowerCover from './assets/occasions/baby_shower.jpg';
+import birthdayCover from './assets/occasions/birthday.jpg';
+import customCover from './assets/occasions/custom.jpg';
+import engagementCover from './assets/occasions/engagement.jpg';
+import graduationCover from './assets/occasions/graduation.jpg';
+import katbKetabCover from './assets/occasions/katb_ketab.jpg';
+import weddingCover from './assets/occasions/wedding.jpg';
 import { buildInvitationFaviconDataUrl, setDocumentFavicon } from './lib/favicon';
 import { extractShortSlugFromLocation, fetchPublishedInvitation } from './lib/cloudBackend';
 import { COMMON_INVITE_LOC, OCCASION_I18N } from './lib/inviteTranslations';
@@ -536,6 +536,10 @@ export async function fetchOccasionDefaultAudioUrl(occasionId: OccasionId): Prom
   }
 }
 
+export function getDefaultPortraitPosition(_occasionId?: OccasionId): { x: number; y: number; zoom: number } {
+  return { x: 50, y: 38, zoom: 1 };
+}
+
 export function buildOccasionPatch(occasionId: OccasionId): Partial<LiveConfig> {
   const preset = OCCASION_PRESETS.find((o) => o.id === occasionId) || OCCASION_PRESETS[0];
   return {
@@ -595,7 +599,7 @@ export function buildOccasionPatch(occasionId: OccasionId): Partial<LiveConfig> 
     },
     portraitUrl: '',
     ogImageUrl: '',
-    portraitPosition: { x: 50, y: 78, zoom: 1 },
+    portraitPosition: getDefaultPortraitPosition(preset.id),
   };
 }
 
@@ -775,7 +779,7 @@ export const DEFAULT_LIVE_CONFIG: LiveConfig = {
   },
   portraitUrl: '',
   ogImageUrl: '',
-  portraitPosition: { x: 50, y: 78, zoom: 1 },
+  portraitPosition: getDefaultPortraitPosition(WEDDING_BASE.id),
   heroVideoUrl: '',
   music: {
     enabled: true,
@@ -1118,20 +1122,22 @@ export function LiveConfigProvider({ children }: { children: ReactNode }) {
   }, [config.fonts]);
 
   useEffect(() => {
-    const activeImg = config.ogImageUrl || config.portraitUrl || getOccasionCoverImage(config.occasion);
+    const activeImg = isGuestView
+      ? config.ogImageUrl || config.portraitUrl || getOccasionCoverImage(config.occasion)
+      : 'https://nasj-seven.vercel.app/og-image.jpg?v=5';
     const setMeta = (selector: string, val: string) => {
       const el = document.querySelector(selector);
       if (el) el.setAttribute('content', val);
     };
     setMeta('meta[property="og:image"]', activeImg);
     setMeta('meta[name="twitter:image"]', activeImg);
-  }, [config.portraitUrl, config.ogImageUrl, config.occasion]);
+  }, [isGuestView, config.portraitUrl, config.ogImageUrl, config.occasion]);
 
   useEffect(() => {
     if (isGuestView) {
       setDocumentFavicon(buildInvitationFaviconDataUrl(config));
     } else {
-      setDocumentFavicon('/favicon.svg?v=4');
+      setDocumentFavicon('/favicon.png?v=6');
     }
   }, [
     isGuestView,

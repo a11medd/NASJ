@@ -23,26 +23,81 @@ export const STUDIO_LANGUAGES: StudioLanguageInfo[] = [
 
 export interface StudioDict {
   brandName: string;
-  brandTagline: string;
   studioTitle: string;
   studioSubtitle: string;
   siteLangLabel: string;
   homeBtnLabel: string;
-  changeTemplatePlanBtn: string;
+  // 6-stage product journey & calm UI redesign labels
+  tplPreviewBtn: string;
+  tplSelectThisBtn: string;
+  tplEditInviteBtn: string;
+  tplSelectedBadge: string;
+  closePreviewBtn: string;
+  planShowDetails: (count: number) => string;
+  planHideDetails: string;
+  planSelectedLabel: string;
+  planSelectLabel: string;
+  planBasicSummaryTag: string;
+  planVipSummaryTag: string;
+  // Studio 3-phase flow & 5 calm customization groups
+  studioPhases: [string, string, string];
+  custGroups: {
+    texts: string;
+    event: string;
+    style: string;
+    photos: string;
+    extras: string;
+  };
+  lockedVipBadge: string;
+  lockedUpgradeBtn: string;
+  lockedPreserveHint: string;
+  vipRevealMessage: string;
+  lockedEnvelopeTitle: string;
+  lockedEnvelopeDesc: string;
+  lockedSealTitle: string;
+  lockedSealDesc: string;
+  lockedSecondLangTitle: string;
+  lockedSecondLangDesc: string;
+  lockedMusicTitle: string;
+  lockedMusicDesc: string;
+  lockedRsvpTitle: string;
+  lockedRsvpDesc: string;
+  // Pre-payment Review phase & Post-payment Link phase
+  reviewTitle: string;
+  reviewSubtitle: string;
+  reviewTemplateLabel: string;
+  reviewPlanLabel: string;
+  reviewTotalLabel: string;
+  reviewSwitchPlan: string;
+  reviewPreviewFullBtn: string;
+  reviewProceedPayBtn: string;
+  backToEditBtn: string;
+  edAdvancedSettings: string;
+  tplFilterAllShort: string;
+  s4ShareLink: string;
+  s4ShareSuccess: string;
+  s4PreviewLink: string;
+  mobileViewPreview: string;
+  mobileViewEdit: string;
+  photoOpenFrameEditor: string;
+  // Studio Guided Onboarding Coachmark Tour
+  guideSteps: Array<{ title: string; desc: string }>;
+  guideNextBtn: string;
+  guideSkipBtn: string;
+  guideStartBtn: string;
+  guideOpenBtn: string;
+  homePreviewBackBtn: string;
+  homePreviewEditBtn: string;
+  // Checkout method-specific badges
+  coInstaBadge: string;
+  coVfBadge: string;
   tabEnvelope: string;
   tabReveal: string;
   tabInside: string;
-  basicLiveEditLabel: string;
-  previewBtn: string;
-  exitPreviewBtn: string;
-  mobileCustomizeBtn: string;
   undoLabel: string;
   redoLabel: string;
   autoSavedLabel: string;
   resetTemplateBtn: string;
-  tplFilterAll: string;
-  tplFilterCouples: string;
-  tplFilterEvents: string;
   photoZoomLabel: string;
   photoPosYLabel: string;
   photoPosXLabel: string;
@@ -53,32 +108,26 @@ export interface StudioDict {
   s4Publishing: string;
   s4ShortLinkLabel: string;
   // Start Screen
-  startHeroKicker: string;
   startHeroTitle: string;
-  startHeroSub: string;
   startStep1Title: string;
   startStep1Sub: string;
   startStep2Title: string;
   startStep2Sub: string;
   startCtaPrefix: string;
+  startChoosePlanFirstBtn: string;
+  startChooseTplFirstBtn: string;
+  startNoPlanSelectedLabel: string;
+  startNoTplSelectedLabel: string;
   startFooterNote: string;
   // Steps
   steps: [string, string, string, string];
-  stepProgress: (current: number, total: number) => string;
-  prevBtn: string;
-  nextBtn: string;
-  checkoutLabel: string;
   // Step 1
-  s1PlanTitle: string;
-  s1BasicNote: string;
   s1OccasionTitle: string;
   s1OccasionHint: string;
-  s1TwoNames: string;
   s1InviteLangsTitle: string;
   s1SingleLang: string;
   s1Bilingual: string;
   s1AddLang: string;
-  s1BasicLangNote: string;
   s1NamesTitle: string;
   s1FirstName: string;
   s1MainTitle: string;
@@ -92,7 +141,6 @@ export interface StudioDict {
   s2VenueName: string;
   s2MapsUrl: string;
   s2RsvpTitle: string;
-  s2RsvpVipOnly: string;
   s2UpgradeVip: string;
   s2SectionsTitle: string;
   s2SectionLabels: {
@@ -120,7 +168,6 @@ export interface StudioDict {
   s3PhotoChooseNew: string;
   s3ResetPhoto: string;
   s3SongTitle: string;
-  s3SongVipOnly: string;
   s3SongEnabled: string;
   s3SongDefault: string;
   s3SongSearchPh: string;
@@ -159,8 +206,6 @@ export interface StudioDict {
   s4ReviewRejectedTitle: string;
   s4ReviewRejectedBody: string;
   s4ReviewApprovedToast: string;
-  s4PayApplePay: string;
-  s4PayVisa: string;
   s4LinkTitleLocked: string;
   s4LinkTitleUnlocked: string;
   s4LockedBadge: string;
@@ -168,7 +213,6 @@ export interface StudioDict {
   s4LockedHint: string;
   s4CopyLink: string;
   s4LinkCopied: string;
-  s4OpenNewTab: string;
   // Inline Editor
   edText: string;
   edScopeTheme: string;
@@ -205,29 +249,18 @@ export interface StudioDict {
   photoUsingDefault: string;
   doneBtn: string;
   // Checkout Modal
-  coBadge: string;
   coStep1: string;
   coStep2: string;
   coReviewNote: string;
   coInstaTitle: string;
   coVfTitle: string;
-  coApplePayTitle: string;
-  coVisaTitle: string;
   coOpenInsta: (price: number) => string;
   coOpenVf: (price: number) => string;
-  coLaunchApplePay: (price: number) => string;
-  coLaunchVisa: (price: number) => string;
-  coGatewayRedirecting: string;
-  coGatewayNotReady: string;
-  coSwitchToDirect: string;
-  coCardHint: string;
   coCopy: string;
   coCopied: string;
   coFullName: string;
   coContact: string;
   coTxRef: string;
-  coTxRefCard: string;
-  coCardLast4: string;
   coUploadReceipt: string;
   coReceiptUploaded: string;
   coConfirmBtn: (price: number) => string;
@@ -236,7 +269,6 @@ export interface StudioDict {
   coErrContact: string;
   coErrRef: string;
   coErrReceipt: string;
-  coErrCard: string;
   coErrVerify: string;
   // Occasions & Packages
   occasionLabels: Record<OccasionId, string>;
@@ -248,26 +280,97 @@ export interface StudioDict {
 
 const AR: StudioDict = {
   brandName: 'نَسج. NASJ',
-  brandTagline: 'دعوات إلكترونية بطابع كلاسيكي فاخر',
   studioTitle: 'نَسج. NASJ',
   studioSubtitle: 'اضغط على أي عنصر في الدعوة وعدّله فورًا',
   siteLangLabel: 'لغة الموقع',
   homeBtnLabel: 'الرئيسية',
-  changeTemplatePlanBtn: 'تغيير القالب أو الباقة',
+  tplPreviewBtn: 'معاينة',
+  tplSelectThisBtn: 'اختيار التصميم',
+  tplEditInviteBtn: 'تعديل الدعوة',
+  tplSelectedBadge: 'مُختار',
+  closePreviewBtn: 'إغلاق',
+  planShowDetails: (n) => `عرض كل المزايا (${n})`,
+  planHideDetails: 'طيّ التفاصيل',
+  planSelectedLabel: 'الباقة المختارة ✓',
+  planSelectLabel: 'اختر هذه الباقة',
+  planBasicSummaryTag: 'دعوة مباشرة · لغة واحدة · بدون ظرف أو أغنية',
+  planVipSummaryTag: 'ظرف 3D + ختم شمعي + لغتان + أغنية + RSVP',
+  studioPhases: ['١. بيانات الدعوة', '٢. التصميم', '٣. مراجعة الطلب'],
+  custGroups: {
+    texts: 'النصوص',
+    event: 'المناسبة',
+    style: 'الألوان والخطوط',
+    photos: 'الصور',
+    extras: 'المزايا',
+  },
+  lockedVipBadge: 'باقة VIP',
+  lockedUpgradeBtn: 'ترقية لباقة VIP (899 ج.م)',
+  lockedPreserveHint: 'تبقى كل تعديلاتك المشتركة محفوظة',
+  vipRevealMessage: 'للتمتع بهذه الميزة قم بالترقية للباقة الـ VIP.',
+  lockedEnvelopeTitle: 'الظرف التفاعلي ونصوص شاشة الفتح',
+  lockedEnvelopeDesc: 'تجربة الظرف ثلاثي الأبعاد بلون الثيم وأنيميشن الفتح ورسالة الترحيب متاحة في باقة VIP.',
+  lockedSealTitle: 'تخصيص لون الختم الشمعي',
+  lockedSealDesc: 'الختم الشمعي وحروفه متاحان مع الظرف التفاعلي في باقة VIP.',
+  lockedSecondLangTitle: 'إضافة لغة ثانية للدعوة',
+  lockedSecondLangDesc: 'الباقة الأساسية تتضمن لغة واحدة فقط — الترقية لباقة VIP تتيح لغتين مع زر تبديل للضيوف.',
+  lockedMusicTitle: 'أغنية الدعوة والموسيقى الخلفية',
+  lockedMusicDesc: 'مكتبة الأغاني المصرية والعربية والإنجليزية ورفع ملفك الصوتي متاحة في باقة VIP.',
+  lockedRsvpTitle: 'زر تأكيد الحضور عبر واتساب (RSVP)',
+  lockedRsvpDesc: 'استقبال تأكيد حضور الضيوف بالختم الشمعي عبر واتساب متاح في باقة VIP.',
+  reviewTitle: 'مراجعة الطلب وإتمام الدفع',
+  reviewSubtitle: 'راجع التصميم المختار وبيانات دعوتك والباقة والسعر قبل إتمام الدفع واستلام الرابط.',
+  reviewTemplateLabel: 'التصميم المختار',
+  reviewPlanLabel: 'الباقة المختارة',
+  reviewTotalLabel: 'الإجمالي النهائي',
+  reviewSwitchPlan: 'تبديل الباقة',
+  reviewPreviewFullBtn: 'معاينة الدعوة كاملة',
+  reviewProceedPayBtn: 'مراجعة الطلب والدفع',
+  backToEditBtn: 'الرجوع للتعديل',
+  edAdvancedSettings: 'إعدادات إضافية (الحجم والموضع)',
+  tplFilterAllShort: 'الكل',
+  s4ShareLink: 'مشاركة الرابط',
+  s4ShareSuccess: 'تم تجهيز المشاركة',
+  s4PreviewLink: 'معاينة الرابط',
+  mobileViewPreview: 'المعاينة',
+  mobileViewEdit: 'التخصيص',
+  photoOpenFrameEditor: 'ضبط الإطار والتكبير',
+  guideSteps: [
+    {
+      title: 'شاشات الدعوة',
+      desc: 'بدّل بين الظرف وشاشة الفتح ومحتوى الدعوة لتعديل كل جزء على حدة.',
+    },
+    {
+      title: 'تعديل مباشر بالضغط',
+      desc: 'اضغط على أي نص أو صورة أو أيقونة داخل الدعوة لتعديلها فورًا.',
+    },
+    {
+      title: 'لوحة التخصيص الكاملة',
+      desc: 'من هنا تعدّل الأسماء والموعد والألوان والخطوط والصور والأغنية.',
+    },
+    {
+      title: 'المعاينة والتراجع السريع',
+      desc: 'بدّل بين «المعاينة» و«التخصيص» وتراجع عن أي خطوة من الشريط السفلي.',
+    },
+    {
+      title: 'مراجعة الطلب واستلام الرابط',
+      desc: 'عند الانتهاء اضغط هنا لمراجعة طلبك والدفع واستلام رابط دعوتك الجاهز.',
+    },
+  ],
+  guideNextBtn: 'التالي',
+  guideSkipBtn: 'تخطي',
+  guideStartBtn: 'ابدأ التعديل',
+  guideOpenBtn: 'خطوات التعديل',
+  homePreviewBackBtn: 'الرجوع للقوالب',
+  homePreviewEditBtn: 'تعديل هذا القالب',
+  coInstaBadge: 'الدفع الفوري عبر InstaPay',
+  coVfBadge: 'الدفع عبر محفظة إلكترونية',
   tabEnvelope: 'الظرف',
   tabReveal: 'الفتح',
   tabInside: 'المحتوى',
-  basicLiveEditLabel: 'الباقة الأساسية — تعديل مباشر',
-  previewBtn: 'معاينة',
-  exitPreviewBtn: 'إنهاء المعاينة',
-  mobileCustomizeBtn: 'لوحة التعديل',
   undoLabel: 'رجوع عن التعديل (Ctrl+Z)',
   redoLabel: 'إرجاع التعديل (Ctrl+Y)',
   autoSavedLabel: 'محفوظ تلقائيًا ✓',
   resetTemplateBtn: 'إعادة ضبط القالب',
-  tplFilterAll: 'كل المناسبات (7)',
-  tplFilterCouples: 'زفاف وخطوبة وعقد قران',
-  tplFilterEvents: 'أعياد ميلاد، تخرج وسبوع',
   photoZoomLabel: 'تكبير الصورة',
   photoPosYLabel: 'موضع رأسي (أعلى / أسفل)',
   photoPosXLabel: 'موضع أفقي (يمين / يسار)',
@@ -277,31 +380,25 @@ const AR: StudioDict = {
   addColorSwatch: '+ لون',
   s4Publishing: 'جاري تجهيز رابط دعوتك القصير...',
   s4ShortLinkLabel: 'رابط دعوتك المختصر:',
-  startHeroKicker: 'دار نَسج للدعوات الرقمية',
   startHeroTitle: 'صمّم لحظتك مع نَسج',
-  startHeroSub: 'اختر القالب والباقة المناسبة وانسج تفاصيل مناسبتك بأناقة كلاسيكية تليق بك وبضيوفك.',
   startStep1Title: 'اختر تصميم القالب والمناسبة',
   startStep1Sub: 'كل تفاصيل الدعوة من نصوص وألوان وصور وظرف قابلة للتعديل بعد الاختيار',
   startStep2Title: 'اختر نوع الباقة',
   startStep2Sub: 'الباقة الأساسية لدعوة مباشرة وأنيقة، وباقة VIP لتجربة الظرف التفاعلي والأغنية وتأكيد الحضور',
   startCtaPrefix: 'ابدأ تعديل الدعوة الآن',
+  startChoosePlanFirstBtn: 'اختر الباقة للمتابعة',
+  startChooseTplFirstBtn: 'اختر التصميم أولاً',
+  startNoPlanSelectedLabel: 'لم يتم اختيار الباقة بعد',
+  startNoTplSelectedLabel: 'لم يتم اختيار تصميم بعد',
   startFooterNote: 'عدّل وعاين دعوتك مجانًا — وادفع فقط عند جاهزية الرابط',
   steps: ['١. البداية', '٢. البيانات', '٣. التصميم', '٤. الطلب'],
-  stepProgress: (c, t) => `خطوة ${c} من ${t}`,
-  prevBtn: 'السابق',
-  nextBtn: 'الخطوة التالية',
-  checkoutLabel: 'إتمام الطلب والدفع',
-  s1PlanTitle: 'الباقة المختارة',
-  s1BasicNote: 'الباقة الأساسية تعرض الدعوة مباشرة بلغة واحدة بدون ظرف أو أغنية أو زر تأكيد الحضور.',
-  s1OccasionTitle: '١. اختر نوع المناسبة',
+  s1OccasionTitle: 'نوع المناسبة',
   s1OccasionHint: 'عند تغيير المناسبة تتحدّث النصوص والصورة والأغنية تلقائيًا.',
-  s1TwoNames: 'اسمان مع علامة (&) — مثل عريس وعروسة',
-  s1InviteLangsTitle: '٢. لغة الدعوة',
+  s1InviteLangsTitle: 'لغة الدعوة',
   s1SingleLang: 'لغة واحدة',
   s1Bilingual: 'لغتان',
   s1AddLang: '+ إضافة لغة',
-  s1BasicLangNote: 'الباقة الأساسية بلغة واحدة فقط — إضافة لغة ثانية متاحة في باقة VIP.',
-  s1NamesTitle: '٣. الأسماء وحروف الختم',
+  s1NamesTitle: 'الأسماء وحروف الختم',
   s1FirstName: 'الاسم الأول',
   s1MainTitle: 'الاسم / العنوان',
   s1SecondName: 'الاسم الثاني',
@@ -313,7 +410,6 @@ const AR: StudioDict = {
   s2VenueName: 'اسم القاعة / المكان',
   s2MapsUrl: 'رابط موقع القاعة (Google Maps)',
   s2RsvpTitle: 'رقم واتساب لتأكيد حضور الضيوف (RSVP)',
-  s2RsvpVipOnly: 'زر تأكيد حضور الضيوف (متاح في باقة VIP)',
   s2UpgradeVip: 'الترقية لباقة VIP',
   s2SectionsTitle: 'إظهار / إلغاء الأقسام',
   s2SectionLabels: {
@@ -340,7 +436,6 @@ const AR: StudioDict = {
   s3PhotoChooseNew: 'اختر صورة جديدة',
   s3ResetPhoto: 'استرجاع الصورة الافتراضية',
   s3SongTitle: 'أغنية الدعوة (مصري، عربي وإنجليزي)',
-  s3SongVipOnly: 'الباقة الأساسية بدون أغنية — مكتبة الأغاني والموسيقى الخلفية متاحة في باقة VIP.',
   s3SongEnabled: 'تشغيل',
   s3SongDefault: 'الافتراضية',
   s3SongSearchPh: 'ابحث بالعربي أو الإنجليزي (عمرو دياب، عيد ميلاد، Perfect)...',
@@ -373,11 +468,11 @@ const AR: StudioDict = {
   s3FontsTitle: 'الخطوط',
   s3ArabicFont: 'الخط العربي',
   s3DisplayFont: 'خط العناوين',
-  s4OrderTitle: 'اختر باقتك وأتمم الدفع عبر الموقع',
+  s4OrderTitle: 'أتمم الدفع عبر الموقع',
   s4MostPopular: 'الأكثر طلبًا',
   s4Currency: 'ج.م',
-  s4PayInstapay: 'ادفع الآن عبر InstaPay',
-  s4PayVf: 'ادفع عبر فودافون كاش',
+  s4PayInstapay: 'أكمل الدفع عبر InstaPay',
+  s4PayVf: 'أكمل الدفع عبر محفظة إلكترونية',
   s4ReviewPendingTitle: '⏳ تم استلام الإيصال — جاري مراجعة الدفع',
   s4ReviewPendingBody: 'وصلنا إيصال التحويل بنجاح وجاري مراجعته الآن. فور الموافقة سيُفتح رابط دعوتك تلقائيًا في هذه الصفحة.',
   s4ReviewRecheckBtn: 'تحديث حالة المراجعة الآن',
@@ -385,16 +480,13 @@ const AR: StudioDict = {
   s4ReviewRejectedTitle: '❌ لم يتم تأكيد إيصال التحويل',
   s4ReviewRejectedBody: 'يرجى التأكد من إتمام التحويل بالمبلغ الصحيح ثم إعادة رفع صورة إيصال واضحة عبر أزرار الدفع بالأعلى.',
   s4ReviewApprovedToast: '✅ تمت الموافقة على الدفع — رابط دعوتك جاهز الآن!',
-  s4PayApplePay: 'الدفع عبر Apple Pay',
-  s4PayVisa: 'الدفع بفيزا / ماستركارد',
   s4LinkTitleLocked: 'رابط الدعوة الدائم',
   s4LinkTitleUnlocked: 'تم تأكيد الدفع — رابط دعوتك جاهز ✓',
   s4LockedBadge: 'مقفول',
   s4UnlockedBadge: 'مُفعّل',
-  s4LockedHint: 'اضغط على وسيلة الدفع بالأعلى لإتمام الطلب وتأكيد الدفع وفتح الرابط فورًا.',
+  s4LockedHint: 'اضغط على وسيلة الدفع بالأعلى لإرسال الإيصال وتأكيد الطلب وفتح الرابط.',
   s4CopyLink: 'نسخ رابط دعوتك الدائم',
   s4LinkCopied: 'تم نسخ رابط الدعوة',
-  s4OpenNewTab: 'فتح رابط الدعوة في نافذة جديدة',
   edText: 'النص',
   edScopeTheme: 'على الثيم بالكامل',
   edScopeSingle: 'على هذا العنصر فقط',
@@ -427,29 +519,18 @@ const AR: StudioDict = {
   photoDropHint: 'JPG, PNG أو WEBP — يُفضّل صورة عالية الجودة',
   photoUsingDefault: 'تُستخدم صورة المناسبة الافتراضية',
   doneBtn: 'تم',
-  coBadge: 'دفع آمن وإتمام الطلب عبر الموقع',
   coStep1: '١. إتمام التحويل بالمبلغ المطلوب',
   coStep2: '٢. ارفع إيصال التحويل لإرسال الطلب للمراجعة',
   coReviewNote: 'سيتم مراجعة الإيصال وتأكيد التحويل خلال دقائق — وبمجرد الموافقة سيُفتح رابط دعوتك تلقائيًا هنا.',
-  coInstaTitle: 'الدفع والتحويل الفوري عبر InstaPay',
-  coVfTitle: 'الدفع والتحويل عبر فودافون كاش',
-  coApplePayTitle: 'الدفع الآمن عبر Apple Pay',
-  coVisaTitle: 'الدفع بالبطاقة البنكية (Visa / Mastercard)',
+  coInstaTitle: 'ادفع للحصول على اللينك الجاهز لدعوتك',
+  coVfTitle: 'ادفع للحصول على اللينك الجاهز لدعوتك',
   coOpenInsta: (p) => `فتح رابط InstaPay لتحويل ${p} ج.م`,
   coOpenVf: (p) => `فتح كود التحويل السريع (${p} ج.م)`,
-  coLaunchApplePay: (p) => `المتابعة للدفع عبر Apple Pay (${p} ج.م)`,
-  coLaunchVisa: (p) => `المتابعة للدفع بفيزا / ماستركارد (${p} ج.م)`,
-  coGatewayRedirecting: 'جاري تحويلك لبوابة الدفع الآمنة...',
-  coGatewayNotReady: 'بوابة الدفع بالبطاقة / Apple Pay (Paymob) جاهزة على السيرفر وتنتظر إدخال مفاتيح حسابك التاجري في Supabase لتفعيل التحويل المباشر. يمكنك حاليًا الدفع الفوري عبر InstaPay أو فودافون كاش.',
-  coSwitchToDirect: 'أو الدفع الفوري الآن عبر InstaPay',
-  coCardHint: 'بعد إتمام الدفع ببطاقتك أو Apple Pay، أدخل رقم العملية أو آخر ٤ أرقام بالأسفل لتفعيل رابط الدعوة فورًا.',
   coCopy: 'نسخ',
   coCopied: 'تم النسخ',
   coFullName: 'الاسم الكامل',
   coContact: 'رقم الموبايل أو الإيميل',
   coTxRef: 'رقم مرجع التحويل (من الإيصال)',
-  coTxRefCard: 'رقم العملية (إن وجد)',
-  coCardLast4: 'آخر ٤ أرقام بالبطاقة',
   coUploadReceipt: 'ارفع صورة إيصال التحويل (مطلوب للتأكيد)',
   coReceiptUploaded: '✓ تم إرفاق الإيصال:',
   coConfirmBtn: (p) => `إرسال الإيصال للمراجعة (${p} ج.م)`,
@@ -458,7 +539,6 @@ const AR: StudioDict = {
   coErrContact: 'من فضلك أدخل رقم موبايلك أو بريدك الإلكتروني.',
   coErrRef: 'من فضلك أدخل رقم مرجع التحويل الموجود في الإيصال.',
   coErrReceipt: 'من فضلك ارفع صورة إيصال التحويل لإتمام التحقق من الدفع.',
-  coErrCard: 'من فضلك أدخل آخر ٤ أرقام من البطاقة أو رقم عملية الدفع.',
   coErrVerify: 'لم نتمكن من تأكيد العملية. تأكد من صحة البيانات وحاول مجددًا.',
   occasionLabels: {
     wedding: 'زفاف',
@@ -487,26 +567,97 @@ const AR: StudioDict = {
 
 const EN: StudioDict = {
   brandName: 'NASJ · نَسج.',
-  brandTagline: 'Classic Editorial Digital Invitations',
   studioTitle: 'NASJ · نَسج.',
   studioSubtitle: 'Click any text or icon to edit live',
   siteLangLabel: 'Site Language',
   homeBtnLabel: 'Home',
-  changeTemplatePlanBtn: 'Change Template or Plan',
+  tplPreviewBtn: 'Preview',
+  tplSelectThisBtn: 'Select Design',
+  tplEditInviteBtn: 'Edit Invitation',
+  tplSelectedBadge: 'Selected',
+  closePreviewBtn: 'Close',
+  planShowDetails: (n) => `Show all features (${n})`,
+  planHideDetails: 'Hide details',
+  planSelectedLabel: 'Selected Plan ✓',
+  planSelectLabel: 'Choose This Plan',
+  planBasicSummaryTag: 'Direct invite · 1 language · No envelope or music',
+  planVipSummaryTag: '3D envelope + Wax seal + Bilingual + Music + RSVP',
+  studioPhases: ['1. Event Details', '2. Design', '3. Review Order'],
+  custGroups: {
+    texts: 'Texts',
+    event: 'Event',
+    style: 'Colors & Fonts',
+    photos: 'Photos',
+    extras: 'Extras',
+  },
+  lockedVipBadge: 'VIP Plan',
+  lockedUpgradeBtn: 'Upgrade to VIP (899 EGP)',
+  lockedPreserveHint: 'All shared edits are preserved',
+  vipRevealMessage: 'To enjoy this feature, upgrade to the VIP Plan.',
+  lockedEnvelopeTitle: '3D Gatefold Envelope & Reveal Texts',
+  lockedEnvelopeDesc: 'Theme-matched 3D envelope, opening animation, and reveal card copy unlock in the VIP Plan.',
+  lockedSealTitle: 'Wax Seal Color Customization',
+  lockedSealDesc: 'The embossed wax seal and custom seal color are part of the VIP envelope experience.',
+  lockedSecondLangTitle: 'Second Invitation Language',
+  lockedSecondLangDesc: 'Basic Plan includes 1 language only — upgrade to VIP for bilingual invitations with a guest toggle.',
+  lockedMusicTitle: 'Invitation Music & Song Library',
+  lockedMusicDesc: 'Egyptian, Arabic & English song library plus custom audio upload unlock in the VIP Plan.',
+  lockedRsvpTitle: 'WhatsApp RSVP Button',
+  lockedRsvpDesc: 'Interactive wax-seal guest RSVP confirmations via WhatsApp unlock in the VIP Plan.',
+  reviewTitle: 'Review Order & Checkout',
+  reviewSubtitle: 'Review your chosen design, invitation details, package, and total before completing payment.',
+  reviewTemplateLabel: 'Selected Design',
+  reviewPlanLabel: 'Selected Package',
+  reviewTotalLabel: 'Total Price',
+  reviewSwitchPlan: 'Switch Plan',
+  reviewPreviewFullBtn: 'Preview Full Invitation',
+  reviewProceedPayBtn: 'Review Order & Pay',
+  backToEditBtn: 'Back to Edit',
+  edAdvancedSettings: 'Advanced (Size & Position)',
+  tplFilterAllShort: 'All',
+  s4ShareLink: 'Share Link',
+  s4ShareSuccess: 'Ready to Share',
+  s4PreviewLink: 'Preview Link',
+  mobileViewPreview: 'Preview',
+  mobileViewEdit: 'Customize',
+  photoOpenFrameEditor: 'Adjust Frame & Zoom',
+  guideSteps: [
+    {
+      title: 'Invitation Screens',
+      desc: 'Switch between Envelope, Reveal, and Inside screens to edit each view.',
+    },
+    {
+      title: 'Direct Click-to-Edit',
+      desc: 'Tap any name, text, photo, or icon right on the invitation to edit it live.',
+    },
+    {
+      title: 'Full Customization Panel',
+      desc: 'Adjust names, event details, theme colors, fonts, photos, and music here.',
+    },
+    {
+      title: 'Preview & Quick Undo',
+      desc: 'Toggle Preview / Customize or undo and redo steps from the bottom bar.',
+    },
+    {
+      title: 'Review & Unlock Link',
+      desc: 'When ready, click here to review your order, pay, and receive your ready link.',
+    },
+  ],
+  guideNextBtn: 'Next',
+  guideSkipBtn: 'Skip',
+  guideStartBtn: 'Start Editing',
+  guideOpenBtn: 'Editing Guide',
+  homePreviewBackBtn: 'Back to Templates',
+  homePreviewEditBtn: 'Edit This Template',
+  coInstaBadge: 'Instant Payment via InstaPay',
+  coVfBadge: 'Payment via E-Wallet',
   tabEnvelope: 'Envelope',
   tabReveal: 'Reveal',
   tabInside: 'Inside',
-  basicLiveEditLabel: 'Basic Plan — Live Edit',
-  previewBtn: 'Preview',
-  exitPreviewBtn: 'Exit Preview',
-  mobileCustomizeBtn: 'Customize',
   undoLabel: 'Undo (Ctrl+Z)',
   redoLabel: 'Redo (Ctrl+Y)',
   autoSavedLabel: 'Auto-saved ✓',
   resetTemplateBtn: 'Reset Template',
-  tplFilterAll: 'All Occasions (7)',
-  tplFilterCouples: 'Wedding, Engagement & Nikah',
-  tplFilterEvents: 'Birthday, Graduation & Baby',
   photoZoomLabel: 'Photo Zoom',
   photoPosYLabel: 'Vertical Position (Up / Down)',
   photoPosXLabel: 'Horizontal Position (Left / Right)',
@@ -516,31 +667,25 @@ const EN: StudioDict = {
   addColorSwatch: '+ Color',
   s4Publishing: 'Generating your short invitation link...',
   s4ShortLinkLabel: 'Your Short Invitation Link:',
-  startHeroKicker: 'NASJ EDITORIAL INVITATION HOUSE',
   startHeroTitle: 'Craft Your Moment with NASJ',
-  startHeroSub: 'Select your template and package to weave every detail of your occasion with timeless editorial elegance.',
   startStep1Title: 'Choose Your Invitation Template',
   startStep1Sub: 'You can customize every text, color, envelope, photo, and song right after',
   startStep2Title: 'Choose Your Package',
   startStep2Sub: 'Basic Plan is a direct single-language invitation (no music); VIP adds 3D envelope, music, bilingual & RSVP',
   startCtaPrefix: 'Start Customizing Now',
+  startChoosePlanFirstBtn: 'Choose a Plan to Continue',
+  startChooseTplFirstBtn: 'Choose a Design First',
+  startNoPlanSelectedLabel: 'No package selected yet',
+  startNoTplSelectedLabel: 'No design selected yet',
   startFooterNote: 'Customize freely — pay only when unlocking your final link',
   steps: ['1. Setup', '2. Details', '3. Design', '4. Order'],
-  stepProgress: (c, t) => `Step ${c} of ${t}`,
-  prevBtn: 'Back',
-  nextBtn: 'Next Step',
-  checkoutLabel: 'Checkout & Publish',
-  s1PlanTitle: 'Selected Package',
-  s1BasicNote: 'Basic Plan opens directly in 1 language without envelope, song, or RSVP button.',
-  s1OccasionTitle: '1. Choose Occasion',
+  s1OccasionTitle: 'Occasion Type',
   s1OccasionHint: 'Switching occasions updates copy, cover photo, and default song automatically.',
-  s1TwoNames: 'Two names with (&) — e.g. Bride & Groom',
-  s1InviteLangsTitle: '2. Invitation Language',
+  s1InviteLangsTitle: 'Invitation Language',
   s1SingleLang: 'Single language',
   s1Bilingual: 'Bilingual (2)',
   s1AddLang: '+ Add Language',
-  s1BasicLangNote: 'Basic Plan supports 1 language only — bilingual invitations unlock in VIP.',
-  s1NamesTitle: '3. Names & Monogram',
+  s1NamesTitle: 'Names & Monogram',
   s1FirstName: 'First Name',
   s1MainTitle: 'Main Name / Title',
   s1SecondName: 'Second Name',
@@ -552,7 +697,6 @@ const EN: StudioDict = {
   s2VenueName: 'Venue Name',
   s2MapsUrl: 'Google Maps URL',
   s2RsvpTitle: 'Guest RSVP WhatsApp Number',
-  s2RsvpVipOnly: 'Guest RSVP Button (VIP Plan)',
   s2UpgradeVip: 'Upgrade to VIP',
   s2SectionsTitle: 'Show / Hide Sections',
   s2SectionLabels: {
@@ -579,7 +723,6 @@ const EN: StudioDict = {
   s3PhotoChooseNew: 'Choose New Photo',
   s3ResetPhoto: 'Reset to default photo',
   s3SongTitle: 'Invitation Song (Egyptian, Arabic & English)',
-  s3SongVipOnly: 'Basic Plan does not include music — the song library & audio upload unlock in the VIP Plan.',
   s3SongEnabled: 'Enabled',
   s3SongDefault: 'Default',
   s3SongSearchPh: 'Search in Arabic or English (Amr Diab, Birthday, Perfect)...',
@@ -612,11 +755,11 @@ const EN: StudioDict = {
   s3FontsTitle: 'Typography',
   s3ArabicFont: 'Arabic Font',
   s3DisplayFont: 'Display / Heading Font',
-  s4OrderTitle: 'Choose Plan & Checkout On-Site',
+  s4OrderTitle: 'Complete Payment On-Site',
   s4MostPopular: 'Most Popular',
   s4Currency: 'EGP',
-  s4PayInstapay: 'Pay Now via InstaPay',
-  s4PayVf: 'Pay via Vodafone Cash',
+  s4PayInstapay: 'Complete Payment via InstaPay',
+  s4PayVf: 'Complete Payment via E-Wallet',
   s4ReviewPendingTitle: '⏳ Receipt Received — Under Review',
   s4ReviewPendingBody: 'Your transfer receipt was sent for verification. Once approved, your invitation link will unlock automatically right here.',
   s4ReviewRecheckBtn: 'Check Review Status Now',
@@ -624,8 +767,6 @@ const EN: StudioDict = {
   s4ReviewRejectedTitle: '❌ Receipt Could Not Be Verified',
   s4ReviewRejectedBody: 'Please verify your transfer amount and upload a clear receipt screenshot using the payment buttons above.',
   s4ReviewApprovedToast: '✅ Payment Approved — Your Invitation Link is Ready!',
-  s4PayApplePay: 'Pay with Apple Pay',
-  s4PayVisa: 'Pay with Visa / Mastercard',
   s4LinkTitleLocked: 'Permanent Invitation Link',
   s4LinkTitleUnlocked: 'Payment Verified — Link Unlocked ✓',
   s4LockedBadge: 'Locked',
@@ -633,7 +774,6 @@ const EN: StudioDict = {
   s4LockedHint: 'Select a payment button above to complete checkout on-site and unlock your link.',
   s4CopyLink: 'Copy Your Invitation Link',
   s4LinkCopied: 'Invitation Link Copied',
-  s4OpenNewTab: 'Open Invitation in New Tab',
   edText: 'Text',
   edScopeTheme: 'Full Theme',
   edScopeSingle: 'This Element Only',
@@ -666,29 +806,18 @@ const EN: StudioDict = {
   photoDropHint: 'JPG, PNG or WEBP — high resolution recommended',
   photoUsingDefault: 'Using default occasion photo',
   doneBtn: 'Done',
-  coBadge: 'Secure In-Site Checkout',
   coStep1: '1. Complete Transfer',
   coStep2: '2. Upload Receipt for Quick Review',
   coReviewNote: 'We will review your transfer receipt within minutes — once approved, your invitation link unlocks automatically here.',
-  coInstaTitle: 'Direct Transfer via InstaPay',
-  coVfTitle: 'Direct Transfer via Vodafone Cash',
-  coApplePayTitle: 'Secure Apple Pay Checkout',
-  coVisaTitle: 'Visa / Mastercard Checkout',
+  coInstaTitle: 'Pay to receive your ready invitation link',
+  coVfTitle: 'Pay to receive your ready invitation link',
   coOpenInsta: (p) => `Open InstaPay to Pay ${p} EGP`,
   coOpenVf: (p) => `Launch Wallet Transfer (${p} EGP)`,
-  coLaunchApplePay: (p) => `Continue with Apple Pay (${p} EGP)`,
-  coLaunchVisa: (p) => `Continue with Visa / Mastercard (${p} EGP)`,
-  coGatewayRedirecting: 'Redirecting to secure payment gateway...',
-  coGatewayNotReady: 'The live Paymob gateway is deployed and awaiting your Paymob merchant keys in Supabase Secrets. Meanwhile, InstaPay and Vodafone Cash settle directly to your account now.',
-  coSwitchToDirect: 'Switch to Instant InstaPay',
-  coCardHint: 'After completing Apple Pay / card checkout, enter your confirmation reference or last 4 digits below.',
   coCopy: 'Copy',
   coCopied: 'Copied',
   coFullName: 'Full Name',
   coContact: 'Phone or Email',
   coTxRef: 'Transfer Reference Number',
-  coTxRefCard: 'Transaction Ref',
-  coCardLast4: 'Card Last 4 Digits',
   coUploadReceipt: 'Upload transfer receipt screenshot (required)',
   coReceiptUploaded: '✓ Receipt uploaded:',
   coConfirmBtn: (p) => `Submit Receipt for Review (${p} EGP)`,
@@ -697,7 +826,6 @@ const EN: StudioDict = {
   coErrContact: 'Please enter your phone number or email.',
   coErrRef: 'Please enter the transfer reference number from your receipt.',
   coErrReceipt: 'Please upload your transfer receipt screenshot to verify payment.',
-  coErrCard: 'Please enter the last 4 card digits or transaction reference.',
   coErrVerify: 'Could not verify payment. Please double-check your details and try again.',
   occasionLabels: {
     wedding: 'Wedding',
@@ -727,26 +855,17 @@ const EN: StudioDict = {
 const FR: StudioDict = {
   ...EN,
   brandName: 'NASJ · نَسج.',
-  brandTagline: 'Invitations Digitales · Édition Classique',
   studioTitle: 'NASJ · نَسج.',
   studioSubtitle: 'Cliquez sur un texte ou une icône pour modifier',
   siteLangLabel: 'Langue du site',
   homeBtnLabel: 'Accueil',
-  changeTemplatePlanBtn: 'Changer de Modèle / Forfait',
   tabEnvelope: 'Enveloppe',
   tabReveal: 'Ouverture',
   tabInside: 'Contenu',
-  basicLiveEditLabel: 'Forfait Basique — Édition',
-  previewBtn: 'Aperçu',
-  exitPreviewBtn: 'Quitter l’aperçu',
-  mobileCustomizeBtn: 'Personnaliser',
   undoLabel: 'Annuler (Ctrl+Z)',
   redoLabel: 'Rétablir (Ctrl+Y)',
   autoSavedLabel: 'Enregistré ✓',
   resetTemplateBtn: 'Réinitialiser',
-  tplFilterAll: 'Toutes (7)',
-  tplFilterCouples: 'Mariage & Fiançailles',
-  tplFilterEvents: 'Anniversaire, Diplôme & Bébé',
   photoZoomLabel: 'Zoom Photo',
   photoPosYLabel: 'Position Verticale',
   photoPosXLabel: 'Position Horizontale',
@@ -756,9 +875,7 @@ const FR: StudioDict = {
   addColorSwatch: '+ Couleur',
   s4Publishing: 'Création de votre lien court...',
   s4ShortLinkLabel: 'Votre lien court :',
-  startHeroKicker: 'MAISON D’INVITATIONS NASJ',
   startHeroTitle: 'Façonnez votre moment avec NASJ',
-  startHeroSub: 'Choisissez votre modèle et forfait pour composer chaque détail de votre célébration avec élégance.',
   startStep1Title: 'Choisissez votre Modèle d’Invitation',
   startStep1Sub: 'Personnalisez tous les textes, couleurs, photos et musiques ensuite',
   startStep2Title: 'Choisissez votre Forfait',
@@ -766,20 +883,12 @@ const FR: StudioDict = {
   startCtaPrefix: 'Commencer la personnalisation',
   startFooterNote: 'Personnalisation gratuite — payez uniquement pour débloquer le lien final',
   steps: ['1. Début', '2. Détails', '3. Design', '4. Commande'],
-  stepProgress: (c, t) => `Étape ${c} sur ${t}`,
-  prevBtn: 'Précédent',
-  nextBtn: 'Suivant',
-  checkoutLabel: 'Paiement & Publication',
-  s1PlanTitle: 'Forfait Sélectionné',
-  s1BasicNote: 'Le forfait Basique affiche l’invitation directe en 1 langue sans enveloppe, musique ni RSVP.',
   s1OccasionTitle: '1. Choisir l’Occasion',
   s1OccasionHint: 'Changer d’occasion met à jour les textes, la photo et la chanson automatiquement.',
-  s1TwoNames: 'Deux noms avec (&)',
   s1InviteLangsTitle: '2. Langue de l’Invitation',
   s1SingleLang: '1 langue',
   s1Bilingual: 'Bilingue (2)',
   s1AddLang: '+ Ajouter une langue',
-  s1BasicLangNote: 'Le forfait Basique prend en charge 1 seule langue — bilingue disponible en VIP.',
   s1NamesTitle: '3. Noms & Monogramme',
   s1FirstName: 'Premier Nom',
   s1MainTitle: 'Nom / Titre',
@@ -792,7 +901,6 @@ const FR: StudioDict = {
   s2VenueName: 'Nom du Lieu',
   s2MapsUrl: 'Lien Google Maps',
   s2RsvpTitle: 'Numéro WhatsApp RSVP',
-  s2RsvpVipOnly: 'Bouton RSVP (Forfait VIP)',
   s2UpgradeVip: 'Passer au VIP',
   s2SectionsTitle: 'Afficher / Masquer les Sections',
   s2SectionLabels: {
@@ -819,7 +927,6 @@ const FR: StudioDict = {
   s3PhotoChooseNew: 'Choisir une nouvelle photo',
   s3ResetPhoto: 'Réinitialiser la photo',
   s3SongTitle: 'Chanson de l’Invitation',
-  s3SongVipOnly: 'Le forfait Basique est sans musique — la bibliothèque musicale est incluse en VIP.',
   s3SongEnabled: 'Activée',
   s3SongDefault: 'Par défaut',
   s3SongSearchPh: 'Rechercher en arabe ou anglais...',
@@ -848,9 +955,7 @@ const FR: StudioDict = {
   s4OrderTitle: 'Finaliser la Commande sur le Site',
   s4MostPopular: 'Populaire',
   s4PayInstapay: 'Payer via InstaPay',
-  s4PayVf: 'Payer via Vodafone Cash',
-  s4PayApplePay: 'Payer avec Apple Pay',
-  s4PayVisa: 'Payer par Visa / Mastercard',
+  s4PayVf: 'Payer via Portefeuille Électronique',
   s4LinkTitleLocked: 'Lien Permanent de l’Invitation',
   s4LinkTitleUnlocked: 'Paiement Confirmé — Lien Débloqué ✓',
   s4LockedBadge: 'Verrouillé',
@@ -858,7 +963,6 @@ const FR: StudioDict = {
   s4LockedHint: 'Choisissez un mode de paiement ci-dessus pour débloquer votre lien.',
   s4CopyLink: 'Copier le lien de l’invitation',
   s4LinkCopied: 'Lien copié !',
-  s4OpenNewTab: 'Ouvrir dans un nouvel onglet',
   edText: 'Texte',
   edScopeTheme: 'Tout le Thème',
   edScopeSingle: 'Cet Élément Seul',
@@ -891,25 +995,17 @@ const FR: StudioDict = {
   photoDropHint: 'JPG, PNG ou WEBP — haute qualité recommandée',
   photoUsingDefault: 'Photo par défaut utilisée',
   doneBtn: 'Terminé',
-  coBadge: 'Paiement Sécurisé sur le Site',
   coStep1: '1. Effectuer le Paiement',
   coStep2: '2. Confirmer et Débloquer le Lien',
   coInstaTitle: 'Payer & Confirmer via InstaPay',
-  coVfTitle: 'Payer & Confirmer via Vodafone Cash',
-  coApplePayTitle: 'Paiement Apple Pay',
-  coVisaTitle: 'Paiement Visa / Mastercard',
+  coVfTitle: 'Payer via Portefeuille Électronique',
   coOpenInsta: (p) => `Ouvrir InstaPay (${p} EGP)`,
   coOpenVf: (p) => `Lancer le transfert (${p} EGP)`,
-  coLaunchApplePay: (p) => `Continuer avec Apple Pay (${p} EGP)`,
-  coLaunchVisa: (p) => `Continuer avec Visa / Mastercard (${p} EGP)`,
-  coCardHint: 'Après paiement, saisissez la référence ou les 4 derniers chiffres pour débloquer votre lien.',
   coCopy: 'Copier',
   coCopied: 'Copié',
   coFullName: 'Nom complet',
   coContact: 'Téléphone ou E-mail',
   coTxRef: 'Référence de transfert',
-  coTxRefCard: 'Référence transaction',
-  coCardLast4: '4 derniers chiffres',
   coUploadReceipt: 'Importer la capture du reçu (obligatoire)',
   coReceiptUploaded: '✓ Reçu importé :',
   coConfirmBtn: (p) => `Confirmer et Débloquer le Lien (${p} EGP)`,
@@ -918,7 +1014,6 @@ const FR: StudioDict = {
   coErrContact: 'Veuillez saisir votre téléphone ou e-mail.',
   coErrRef: 'Veuillez saisir la référence du transfert.',
   coErrReceipt: 'Veuillez importer la capture du reçu.',
-  coErrCard: 'Veuillez saisir les 4 derniers chiffres ou la référence.',
   coErrVerify: 'Impossible de vérifier le paiement. Vérifiez vos informations.',
   occasionLabels: {
     wedding: 'Mariage',
@@ -948,25 +1043,16 @@ const FR: StudioDict = {
 const DE: StudioDict = {
   ...EN,
   brandName: 'NASJ · نَسج.',
-  brandTagline: 'Klassische Digitale Einladungen',
   studioTitle: 'NASJ · نَسج.',
   studioSubtitle: 'Auf Text oder Symbol klicken zum Bearbeiten',
   siteLangLabel: 'Sprache',
-  changeTemplatePlanBtn: 'Vorlage / Paket ändern',
   tabEnvelope: 'Umschlag',
   tabReveal: 'Öffnung',
   tabInside: 'Inhalt',
-  basicLiveEditLabel: 'Basispaket — Live-Bearbeitung',
-  previewBtn: 'Vorschau',
-  exitPreviewBtn: 'Vorschau beenden',
-  mobileCustomizeBtn: 'Anpassen',
   undoLabel: 'Rückgängig (Ctrl+Z)',
   redoLabel: 'Wiederholen (Ctrl+Y)',
   autoSavedLabel: 'Gespeichert ✓',
   resetTemplateBtn: 'Zurücksetzen',
-  tplFilterAll: 'Alle Anlässe (7)',
-  tplFilterCouples: 'Hochzeit & Verlobung',
-  tplFilterEvents: 'Geburtstag, Abschluss & Baby',
   photoZoomLabel: 'Foto-Zoom',
   photoPosYLabel: 'Vertikale Position',
   photoPosXLabel: 'Horizontale Position',
@@ -976,9 +1062,7 @@ const DE: StudioDict = {
   addColorSwatch: '+ Farbe',
   s4Publishing: 'Kurzlink wird erstellt...',
   s4ShortLinkLabel: 'Ihr kurzer Einladungslink:',
-  startHeroKicker: 'NASJ EDITORIAL EINLADUNGSHAUS',
   startHeroTitle: 'Gestalte deinen Moment mit NASJ',
-  startHeroSub: 'Wähle Vorlage und Paket und gestalte jedes Detail deines Anlasses mit zeitloser Eleganz.',
   startStep1Title: 'Einladungsvorlage wählen',
   startStep1Sub: 'Alle Texte, Farben, Fotos und Musik sind anschließend frei anpassbar',
   startStep2Title: 'Paket auswählen',
@@ -986,20 +1070,12 @@ const DE: StudioDict = {
   startCtaPrefix: 'Jetzt anpassen',
   startFooterNote: 'Kostenlos testen — Zahlung erst beim Freischalten des Links',
   steps: ['1. Start', '2. Details', '3. Design', '4. Bestellen'],
-  stepProgress: (c, t) => `Schritt ${c} von ${t}`,
-  prevBtn: 'Zurück',
-  nextBtn: 'Weiter',
-  checkoutLabel: 'Bezahlen & Freischalten',
-  s1PlanTitle: 'Ausgewähltes Paket',
-  s1BasicNote: 'Das Basispaket enthält 1 Sprache ohne Umschlag, Musik oder RSVP-Button.',
   s1OccasionTitle: '1. Anlass wählen',
   s1OccasionHint: 'Beim Wechsel werden Texte, Titelbild und Standard-Song automatisch angepasst.',
-  s1TwoNames: 'Zwei Namen mit (&)',
   s1InviteLangsTitle: '2. Einladungssprache',
   s1SingleLang: '1 Sprache',
   s1Bilingual: 'Zweisprachig (2)',
   s1AddLang: '+ Sprache hinzufügen',
-  s1BasicLangNote: 'Das Basispaket unterstützt nur 1 Sprache — 2 Sprachen gibt es im VIP-Paket.',
   s1NamesTitle: '3. Namen & Monogramm',
   s1FirstName: 'Erster Name',
   s1MainTitle: 'Name / Titel',
@@ -1012,7 +1088,6 @@ const DE: StudioDict = {
   s2VenueName: 'Name der Location',
   s2MapsUrl: 'Google Maps Link',
   s2RsvpTitle: 'WhatsApp RSVP-Nummer',
-  s2RsvpVipOnly: 'RSVP-Button (VIP-Paket)',
   s2UpgradeVip: 'Auf VIP wechseln',
   s2SectionsTitle: 'Abschnitte anzeigen / ausblenden',
   s2SectionLabels: {
@@ -1039,7 +1114,6 @@ const DE: StudioDict = {
   s3PhotoChooseNew: 'Neues Foto wählen',
   s3ResetPhoto: 'Standardfoto wiederherstellen',
   s3SongTitle: 'Einladungsmusik',
-  s3SongVipOnly: 'Das Basispaket enthält keine Musik — Musikbibliothek & Upload sind im VIP-Paket enthalten.',
   s3SongEnabled: 'Aktiv',
   s3SongDefault: 'Standard',
   s3SongSearchPh: 'Auf Arabisch oder Englisch suchen...',
@@ -1065,20 +1139,17 @@ const DE: StudioDict = {
   s3FontsTitle: 'Schriftarten',
   s3ArabicFont: 'Arabische Schrift',
   s3DisplayFont: 'Überschriften-Schrift',
-  s4OrderTitle: 'Paket wählen & direkt bezahlen',
+  s4OrderTitle: 'Direkt auf der Website bezahlen',
   s4MostPopular: 'Beliebt',
   s4PayInstapay: 'Mit InstaPay zahlen',
-  s4PayVf: 'Mit Vodafone Cash zahlen',
-  s4PayApplePay: 'Mit Apple Pay zahlen',
-  s4PayVisa: 'Mit Visa / Mastercard zahlen',
+  s4PayVf: 'Mit E-Wallet zahlen',
   s4LinkTitleLocked: 'Dauerhafter Einladungslink',
   s4LinkTitleUnlocked: 'Zahlung bestätigt — Link frei ✓',
   s4LockedBadge: 'Gesperrt',
   s4UnlockedBadge: 'Freigeschaltet',
-  s4LockedHint: 'Wählen Sie oben eine Zahlungsmethode, um Ihren Link sofort freizuschalten.',
+  s4LockedHint: 'Wählen Sie oben eine Zahlungsmethode, um Ihren Beleg zu senden und den Link freizuschalten.',
   s4CopyLink: 'Einladungslink kopieren',
   s4LinkCopied: 'Link kopiert!',
-  s4OpenNewTab: 'In neuem Tab öffnen',
   edText: 'Text',
   edScopeTheme: 'Gesamtes Thema',
   edScopeSingle: 'Nur dieses Element',
@@ -1111,25 +1182,17 @@ const DE: StudioDict = {
   photoDropHint: 'JPG, PNG oder WEBP — hohe Auflösung empfohlen',
   photoUsingDefault: 'Standardfoto wird verwendet',
   doneBtn: 'Fertig',
-  coBadge: 'Sicherer Direkt-Checkout',
   coStep1: '1. Zahlung abschließen',
   coStep2: '2. Zahlung bestätigen & Link freischalten',
   coInstaTitle: 'Per InstaPay zahlen',
-  coVfTitle: 'Per Vodafone Cash zahlen',
-  coApplePayTitle: 'Apple Pay Zahlung',
-  coVisaTitle: 'Visa / Mastercard Zahlung',
+  coVfTitle: 'Per E-Wallet zahlen',
   coOpenInsta: (p) => `InstaPay öffnen (${p} EGP)`,
   coOpenVf: (p) => `Transfer starten (${p} EGP)`,
-  coLaunchApplePay: (p) => `Weiter mit Apple Pay (${p} EGP)`,
-  coLaunchVisa: (p) => `Weiter mit Visa / Mastercard (${p} EGP)`,
-  coCardHint: 'Geben Sie nach der Zahlung die Referenznummer oder die letzten 4 Ziffern ein.',
   coCopy: 'Kopieren',
   coCopied: 'Kopiert',
   coFullName: 'Vollständiger Name',
   coContact: 'Telefon oder E-Mail',
   coTxRef: 'Überweisungsreferenz',
-  coTxRefCard: 'Transaktionsnummer',
-  coCardLast4: 'Letzte 4 Ziffern',
   coUploadReceipt: 'Beleg-Screenshot hochladen (erforderlich)',
   coReceiptUploaded: '✓ Beleg hochgeladen:',
   coConfirmBtn: (p) => `Bestätigen & Link freischalten (${p} EGP)`,
@@ -1138,7 +1201,6 @@ const DE: StudioDict = {
   coErrContact: 'Bitte geben Sie Telefonnummer oder E-Mail ein.',
   coErrRef: 'Bitte geben Sie die Referenznummer ein.',
   coErrReceipt: 'Bitte laden Sie einen Beleg-Screenshot hoch.',
-  coErrCard: 'Bitte geben Sie die letzten 4 Ziffern oder Referenz ein.',
   coErrVerify: 'Zahlung konnte nicht bestätigt werden. Bitte prüfen Sie Ihre Angaben.',
   occasionLabels: {
     wedding: 'Hochzeit',
@@ -1168,25 +1230,16 @@ const DE: StudioDict = {
 const ES: StudioDict = {
   ...EN,
   brandName: 'NASJ · نَسج.',
-  brandTagline: 'Invitaciones Digitales de Estilo Editorial',
   studioTitle: 'NASJ · نَسج.',
   studioSubtitle: 'Haz clic en cualquier texto o icono para editar',
   siteLangLabel: 'Idioma',
-  changeTemplatePlanBtn: 'Cambiar Plantilla / Paquete',
   tabEnvelope: 'Sobre',
   tabReveal: 'Apertura',
   tabInside: 'Contenido',
-  basicLiveEditLabel: 'Plan Básico — Edición',
-  previewBtn: 'Vista previa',
-  exitPreviewBtn: 'Salir de vista previa',
-  mobileCustomizeBtn: 'Editar',
   undoLabel: 'Deshacer (Ctrl+Z)',
   redoLabel: 'Rehacer (Ctrl+Y)',
   autoSavedLabel: 'Guardado ✓',
   resetTemplateBtn: 'Restablecer',
-  tplFilterAll: 'Todas (7)',
-  tplFilterCouples: 'Boda y Compromiso',
-  tplFilterEvents: 'Cumpleaños, Graduación y Bebé',
   photoZoomLabel: 'Zoom de Foto',
   photoPosYLabel: 'Posición Vertical',
   photoPosXLabel: 'Posición Horizontal',
@@ -1196,9 +1249,7 @@ const ES: StudioDict = {
   addColorSwatch: '+ Color',
   s4Publishing: 'Generando tu enlace corto...',
   s4ShortLinkLabel: 'Tu enlace corto:',
-  startHeroKicker: 'CASA EDITORIAL DE INVITACIONES NASJ',
   startHeroTitle: 'Diseña tu momento con NASJ',
-  startHeroSub: 'Elige tu plantilla y paquete para tejer cada detalle de tu celebración con elegancia clásica.',
   startStep1Title: 'Elige tu Plantilla de Invitación',
   startStep1Sub: 'Personaliza textos, colores, sobre, fotos y música en segundos',
   startStep2Title: 'Elige tu Paquete',
@@ -1206,20 +1257,12 @@ const ES: StudioDict = {
   startCtaPrefix: 'Empezar a Editar Ahora',
   startFooterNote: 'Edición gratuita — paga solo al desbloquear tu enlace final',
   steps: ['1. Inicio', '2. Detalles', '3. Diseño', '4. Pedido'],
-  stepProgress: (c, t) => `Paso ${c} de ${t}`,
-  prevBtn: 'Atrás',
-  nextBtn: 'Siguiente',
-  checkoutLabel: 'Pagar y Publicar',
-  s1PlanTitle: 'Paquete Seleccionado',
-  s1BasicNote: 'El Plan Básico muestra la invitación directa en 1 idioma sin sobre, música ni RSVP.',
   s1OccasionTitle: '1. Elegir Ocasión',
   s1OccasionHint: 'Cambiar de ocasión actualiza textos, foto de portada y canción automáticamente.',
-  s1TwoNames: 'Dos nombres con (&)',
   s1InviteLangsTitle: '2. Idioma de la Invitación',
   s1SingleLang: '1 idioma',
   s1Bilingual: 'Bilingüe (2)',
   s1AddLang: '+ Añadir idioma',
-  s1BasicLangNote: 'El Plan Básico admite solo 1 idioma — 2 idiomas disponibles en VIP.',
   s1NamesTitle: '3. Nombres y Monograma',
   s1FirstName: 'Primer Nombre',
   s1MainTitle: 'Nombre / Título',
@@ -1232,7 +1275,6 @@ const ES: StudioDict = {
   s2VenueName: 'Nombre del Lugar',
   s2MapsUrl: 'Enlace Google Maps',
   s2RsvpTitle: 'Número WhatsApp RSVP',
-  s2RsvpVipOnly: 'Botón RSVP (Plan VIP)',
   s2UpgradeVip: 'Cambiar a VIP',
   s2SectionsTitle: 'Mostrar / Ocultar Secciones',
   s2SectionLabels: {
@@ -1259,7 +1301,6 @@ const ES: StudioDict = {
   s3PhotoChooseNew: 'Elegir nueva foto',
   s3ResetPhoto: 'Restaurar foto predeterminada',
   s3SongTitle: 'Canción de la Invitación',
-  s3SongVipOnly: 'El Plan Básico no incluye música — la biblioteca musical se desbloquea en VIP.',
   s3SongEnabled: 'Activa',
   s3SongDefault: 'Predeterminada',
   s3SongSearchPh: 'Buscar en árabe o inglés...',
@@ -1288,9 +1329,7 @@ const ES: StudioDict = {
   s4OrderTitle: 'Completa tu Pago en el Sitio',
   s4MostPopular: 'Popular',
   s4PayInstapay: 'Pagar con InstaPay',
-  s4PayVf: 'Pagar con Vodafone Cash',
-  s4PayApplePay: 'Pagar con Apple Pay',
-  s4PayVisa: 'Pagar con Visa / Mastercard',
+  s4PayVf: 'Pagar con Billetera Electrónica',
   s4LinkTitleLocked: 'Enlace Permanente',
   s4LinkTitleUnlocked: 'Pago Verificado — Enlace Desbloqueado ✓',
   s4LockedBadge: 'Bloqueado',
@@ -1298,7 +1337,6 @@ const ES: StudioDict = {
   s4LockedHint: 'Elige un método de pago arriba para confirmar y desbloquear tu enlace.',
   s4CopyLink: 'Copiar Enlace de Invitación',
   s4LinkCopied: '¡Enlace copiado!',
-  s4OpenNewTab: 'Abrir en nueva pestaña',
   edText: 'Texto',
   edScopeTheme: 'Todo el Tema',
   edScopeSingle: 'Solo Este Elemento',
@@ -1331,25 +1369,17 @@ const ES: StudioDict = {
   photoDropHint: 'JPG, PNG o WEBP — alta resolución recomendada',
   photoUsingDefault: 'Usando foto predeterminada',
   doneBtn: 'Listo',
-  coBadge: 'Pago Seguro en el Sitio',
   coStep1: '1. Realizar el Pago',
   coStep2: '2. Confirmar y Desbloquear Enlace',
   coInstaTitle: 'Pagar con InstaPay',
-  coVfTitle: 'Pagar con Vodafone Cash',
-  coApplePayTitle: 'Pago con Apple Pay',
-  coVisaTitle: 'Pago con Visa / Mastercard',
+  coVfTitle: 'Pagar con Billetera Electrónica',
   coOpenInsta: (p) => `Abrir InstaPay (${p} EGP)`,
   coOpenVf: (p) => `Iniciar transferencia (${p} EGP)`,
-  coLaunchApplePay: (p) => `Continuar con Apple Pay (${p} EGP)`,
-  coLaunchVisa: (p) => `Continuar con Visa / Mastercard (${p} EGP)`,
-  coCardHint: 'Tras completar el pago, introduce la referencia o los últimos 4 dígitos.',
   coCopy: 'Copiar',
   coCopied: 'Copiado',
   coFullName: 'Nombre completo',
   coContact: 'Teléfono o Correo',
   coTxRef: 'Número de referencia',
-  coTxRefCard: 'Ref. de transacción',
-  coCardLast4: 'Últimos 4 dígitos',
   coUploadReceipt: 'Subir captura del recibo (obligatorio)',
   coReceiptUploaded: '✓ Recibo adjunto:',
   coConfirmBtn: (p) => `Confirmar Pago y Desbloquear (${p} EGP)`,
@@ -1358,7 +1388,6 @@ const ES: StudioDict = {
   coErrContact: 'Por favor ingresa tu teléfono o correo.',
   coErrRef: 'Por favor ingresa el número de referencia.',
   coErrReceipt: 'Por favor sube la captura del comprobante.',
-  coErrCard: 'Ingresa los últimos 4 dígitos o la referencia.',
   coErrVerify: 'No pudimos verificar el pago. Revisa los datos e intenta de nuevo.',
   occasionLabels: {
     wedding: 'Boda',
@@ -1388,25 +1417,16 @@ const ES: StudioDict = {
 const TR: StudioDict = {
   ...EN,
   brandName: 'NASJ · نَسج.',
-  brandTagline: 'Klasik Editoryal Dijital Davetiyeler',
   studioTitle: 'NASJ · نَسج.',
   studioSubtitle: 'Düzenlemek için herhangi bir metne veya ikona dokunun',
   siteLangLabel: 'Site Dili',
-  changeTemplatePlanBtn: 'Şablon / Paket Değiştir',
   tabEnvelope: 'Zarf',
   tabReveal: 'Açılış',
   tabInside: 'İçerik',
-  basicLiveEditLabel: 'Temel Paket — Canlı Düzenleme',
-  previewBtn: 'Önizleme',
-  exitPreviewBtn: 'Önizlemeden Çık',
-  mobileCustomizeBtn: 'Düzenle',
   undoLabel: 'Geri Al (Ctrl+Z)',
   redoLabel: 'Yinele (Ctrl+Y)',
   autoSavedLabel: 'Kaydedildi ✓',
   resetTemplateBtn: 'Sıfırla',
-  tplFilterAll: 'Tümü (7)',
-  tplFilterCouples: 'Düğün, Nişan & Nikah',
-  tplFilterEvents: 'Doğum Günü, Mezuniyet & Bebek',
   photoZoomLabel: 'Fotoğraf Yakınlaştır',
   photoPosYLabel: 'Dikey Konum',
   photoPosXLabel: 'Yatay Konum',
@@ -1416,9 +1436,7 @@ const TR: StudioDict = {
   addColorSwatch: '+ Renk',
   s4Publishing: 'Kısa bağlantınız oluşturuluyor...',
   s4ShortLinkLabel: 'Kısa Davetiye Bağlantınız:',
-  startHeroKicker: 'NASJ DAVETİYE TASARIM EVİ',
   startHeroTitle: 'Anını NASJ ile Tasarla',
-  startHeroSub: 'Şablon ve paketinizi seçerek özel gününüzün her detayını klasik zarafetle dokuyun.',
   startStep1Title: 'Davetiye Şablonunuzu Seçin',
   startStep1Sub: 'Tüm metinleri, renkleri, zarfı, fotoğrafı ve şarkıyı özgürce düzenleyin',
   startStep2Title: 'Paketinizi Seçin',
@@ -1426,20 +1444,12 @@ const TR: StudioDict = {
   startCtaPrefix: 'Düzenlemeye Başla',
   startFooterNote: 'Ücretsiz düzenleme — ödeme yalnızca final bağlantıyı açarken',
   steps: ['1. Başlangıç', '2. Detaylar', '3. Tasarım', '4. Sipariş'],
-  stepProgress: (c, t) => `Adım ${c} / ${t}`,
-  prevBtn: 'Geri',
-  nextBtn: 'İleri',
-  checkoutLabel: 'Ödeme ve Yayınla',
-  s1PlanTitle: 'Seçilen Paket',
-  s1BasicNote: 'Temel Paket zarf, müzik veya LCV olmadan tek dilde doğrudan açılır.',
   s1OccasionTitle: '1. Etkinlik Türü',
   s1OccasionHint: 'Etkinlik değiştiğinde metinler, kapak fotoğrafı ve varsayılan şarkı otomatik güncellenir.',
-  s1TwoNames: '(&) ile iki isim',
   s1InviteLangsTitle: '2. Davetiye Dili',
   s1SingleLang: 'Tek dil',
   s1Bilingual: 'Çift dil (2)',
   s1AddLang: '+ Dil Ekle',
-  s1BasicLangNote: 'Temel Paket yalnızca 1 dil destekler — 2 dil VIP pakette açılır.',
   s1NamesTitle: '3. İsimler ve Mühür',
   s1FirstName: 'Birinci İsim',
   s1MainTitle: 'İsim / Başlık',
@@ -1452,7 +1462,6 @@ const TR: StudioDict = {
   s2VenueName: 'Mekan Adı',
   s2MapsUrl: 'Google Haritalar Linki',
   s2RsvpTitle: 'WhatsApp LCV Numarası',
-  s2RsvpVipOnly: 'LCV Katılım Butonu (VIP)',
   s2UpgradeVip: 'VIP’ye Geç',
   s2SectionsTitle: 'Bölümleri Göster / Gizle',
   s2SectionLabels: {
@@ -1479,7 +1488,6 @@ const TR: StudioDict = {
   s3PhotoChooseNew: 'Yeni Fotoğraf Seç',
   s3ResetPhoto: 'Varsayılan fotoğrafa dön',
   s3SongTitle: 'Davetiye Müziği',
-  s3SongVipOnly: 'Temel Paket müziksizdir — şarkı kütüphanesi VIP pakette açılır.',
   s3SongEnabled: 'Aktif',
   s3SongDefault: 'Varsayılan',
   s3SongSearchPh: 'Arapça veya İngilizce şarkı ara...',
@@ -1508,9 +1516,7 @@ const TR: StudioDict = {
   s4OrderTitle: 'Site Üzerinden Ödemeyi Tamamla',
   s4MostPopular: 'Popüler',
   s4PayInstapay: 'InstaPay ile Öde',
-  s4PayVf: 'Vodafone Cash ile Öde',
-  s4PayApplePay: 'Apple Pay ile Öde',
-  s4PayVisa: 'Visa / Mastercard ile Öde',
+  s4PayVf: 'E-Cüzdan ile Öde',
   s4LinkTitleLocked: 'Kalıcı Davetiye Bağlantısı',
   s4LinkTitleUnlocked: 'Ödeme Onaylandı — Bağlantı Açık ✓',
   s4LockedBadge: 'Kilitli',
@@ -1518,7 +1524,6 @@ const TR: StudioDict = {
   s4LockedHint: 'Bağlantınızı açmak için yukarıdan bir ödeme yöntemi seçin.',
   s4CopyLink: 'Davetiye Bağlantısını Kopyala',
   s4LinkCopied: 'Bağlantı kopyalandı!',
-  s4OpenNewTab: 'Yeni Sekmede Aç',
   edText: 'Metin',
   edScopeTheme: 'Tüm Tema',
   edScopeSingle: 'Sadece Bu Öğe',
@@ -1551,25 +1556,17 @@ const TR: StudioDict = {
   photoDropHint: 'JPG, PNG veya WEBP — yüksek çözünürlük önerilir',
   photoUsingDefault: 'Varsayılan fotoğraf kullanılıyor',
   doneBtn: 'Tamam',
-  coBadge: 'Güvenli Site İçi Ödeme',
   coStep1: '1. Ödemeyi Tamamlayın',
   coStep2: '2. Ödemeyi Onayla ve Bağlantıyı Aç',
   coInstaTitle: 'InstaPay ile Öde ve Onayla',
-  coVfTitle: 'Vodafone Cash ile Öde ve Onayla',
-  coApplePayTitle: 'Apple Pay Ödeme',
-  coVisaTitle: 'Visa / Mastercard Ödeme',
+  coVfTitle: 'E-Cüzdan ile Öde ve Onayla',
   coOpenInsta: (p) => `InstaPay’i Aç (${p} EGP)`,
   coOpenVf: (p) => `Transferi Başlat (${p} EGP)`,
-  coLaunchApplePay: (p) => `Apple Pay ile Devam Et (${p} EGP)`,
-  coLaunchVisa: (p) => `Visa / Mastercard ile Devam Et (${p} EGP)`,
-  coCardHint: 'Ödemeyi tamamladıktan sonra işlem referansını veya son 4 haneyi girin.',
   coCopy: 'Kopyala',
   coCopied: 'Kopyalandı',
   coFullName: 'Ad Soyad',
   coContact: 'Telefon veya E-posta',
   coTxRef: 'Transfer Referans Numarası',
-  coTxRefCard: 'İşlem Referansı',
-  coCardLast4: 'Kartın Son 4 Hanesi',
   coUploadReceipt: 'Dekont ekran görüntüsünü yükleyin (zorunlu)',
   coReceiptUploaded: '✓ Dekont yüklendi:',
   coConfirmBtn: (p) => `Ödemeyi Onayla ve Kilidi Aç (${p} EGP)`,
@@ -1578,7 +1575,6 @@ const TR: StudioDict = {
   coErrContact: 'Lütfen telefon numaranızı veya e-postanızı girin.',
   coErrRef: 'Lütfen transfer referans numarasını girin.',
   coErrReceipt: 'Lütfen dekont görüntüsünü yükleyin.',
-  coErrCard: 'Lütfen son 4 haneyi veya işlem referansını girin.',
   coErrVerify: 'Ödeme doğrulanamadı. Bilgileri kontrol edip tekrar deneyin.',
   occasionLabels: {
     wedding: 'Düğün',
@@ -1608,25 +1604,16 @@ const TR: StudioDict = {
 const IT: StudioDict = {
   ...EN,
   brandName: 'NASJ · نَسج.',
-  brandTagline: 'Inviti Digitali · Stile Editoriale Classico',
   studioTitle: 'NASJ · نَسج.',
   studioSubtitle: 'Clicca su qualsiasi testo o icona per modificare',
   siteLangLabel: 'Lingua del sito',
-  changeTemplatePlanBtn: 'Cambia Modello / Pacchetto',
   tabEnvelope: 'Busta',
   tabReveal: 'Apertura',
   tabInside: 'Contenuto',
-  basicLiveEditLabel: 'Piano Base — Modifica',
-  previewBtn: 'Anteprima',
-  exitPreviewBtn: 'Esci dall’anteprima',
-  mobileCustomizeBtn: 'Modifica',
   undoLabel: 'Annulla (Ctrl+Z)',
   redoLabel: 'Ripristina (Ctrl+Y)',
   autoSavedLabel: 'Salvato ✓',
   resetTemplateBtn: 'Ripristina',
-  tplFilterAll: 'Tutte (7)',
-  tplFilterCouples: 'Matrimonio e Fidanzamento',
-  tplFilterEvents: 'Compleanno, Laurea e Nascita',
   photoZoomLabel: 'Zoom Foto',
   photoPosYLabel: 'Posizione Verticale',
   photoPosXLabel: 'Posizione Orizzontale',
@@ -1636,9 +1623,7 @@ const IT: StudioDict = {
   addColorSwatch: '+ Colore',
   s4Publishing: 'Generazione del link breve...',
   s4ShortLinkLabel: 'Il tuo link breve:',
-  startHeroKicker: 'CASA EDITORIALE DI INVITI NASJ',
   startHeroTitle: 'Crea il tuo momento con NASJ',
-  startHeroSub: 'Scegli modello e pacchetto per tessere ogni dettaglio della tua occasione con eleganza senza tempo.',
   startStep1Title: 'Scegli il Modello del tuo Invito',
   startStep1Sub: 'Personalizza testi, colori, busta, foto e musica in un attimo',
   startStep2Title: 'Scegli il Pacchetto',
@@ -1646,20 +1631,12 @@ const IT: StudioDict = {
   startCtaPrefix: 'Inizia a Personalizzare',
   startFooterNote: 'Personalizzazione gratuita — paghi solo per sbloccare il link finale',
   steps: ['1. Inizio', '2. Dettagli', '3. Design', '4. Ordine'],
-  stepProgress: (c, t) => `Passo ${c} di ${t}`,
-  prevBtn: 'Indietro',
-  nextBtn: 'Avanti',
-  checkoutLabel: 'Paga e Pubblica',
-  s1PlanTitle: 'Pacchetto Selezionato',
-  s1BasicNote: 'Il Piano Base apre direttamente l’invito in 1 lingua senza busta, musica o RSVP.',
   s1OccasionTitle: '1. Scegli l’Occasione',
   s1OccasionHint: 'Cambiare occasione aggiorna testi, foto di copertina e brano automaticamente.',
-  s1TwoNames: 'Due nomi con (&)',
   s1InviteLangsTitle: '2. Lingua dell’Invito',
   s1SingleLang: '1 lingua',
   s1Bilingual: 'Bilingue (2)',
   s1AddLang: '+ Aggiungi lingua',
-  s1BasicLangNote: 'Il Piano Base supporta 1 sola lingua — bilingue disponibile in VIP.',
   s1NamesTitle: '3. Nomi e Monogramma',
   s1FirstName: 'Primo Nome',
   s1MainTitle: 'Nome / Titolo',
@@ -1672,7 +1649,6 @@ const IT: StudioDict = {
   s2VenueName: 'Nome Location',
   s2MapsUrl: 'Link Google Maps',
   s2RsvpTitle: 'Numero WhatsApp RSVP',
-  s2RsvpVipOnly: 'Pulsante RSVP (Piano VIP)',
   s2UpgradeVip: 'Passa a VIP',
   s2SectionsTitle: 'Mostra / Nascondi Sezioni',
   s2SectionLabels: {
@@ -1699,7 +1675,6 @@ const IT: StudioDict = {
   s3PhotoChooseNew: 'Scegli Nuova Foto',
   s3ResetPhoto: 'Ripristina foto predefinita',
   s3SongTitle: 'Canzone dell’Invito',
-  s3SongVipOnly: 'Il Piano Base non include musica — libreria musicale e upload audio sono inclusi nel VIP.',
   s3SongEnabled: 'Attiva',
   s3SongDefault: 'Predefinita',
   s3SongSearchPh: 'Cerca in arabo o inglese...',
@@ -1728,17 +1703,14 @@ const IT: StudioDict = {
   s4OrderTitle: 'Completa il Pagamento sul Sito',
   s4MostPopular: 'Popolare',
   s4PayInstapay: 'Paga con InstaPay',
-  s4PayVf: 'Paga con Vodafone Cash',
-  s4PayApplePay: 'Paga con Apple Pay',
-  s4PayVisa: 'Paga con Visa / Mastercard',
+  s4PayVf: 'Paga con Portafoglio Elettronico',
   s4LinkTitleLocked: 'Link Permanente dell’Invito',
   s4LinkTitleUnlocked: 'Pagamento Confermato — Link Sbloccato ✓',
   s4LockedBadge: 'Bloccato',
   s4UnlockedBadge: 'Sbloccato',
-  s4LockedHint: 'Seleziona un metodo di pagamento sopra per sbloccare subito il tuo link.',
+  s4LockedHint: 'Seleziona un metodo di pagamento sopra per inviare la ricevuta e sbloccare il tuo link.',
   s4CopyLink: 'Copia Link Invito',
   s4LinkCopied: 'Link copiato!',
-  s4OpenNewTab: 'Apri in una nuova scheda',
   edText: 'Testo',
   edScopeTheme: 'Tutto il Tema',
   edScopeSingle: 'Solo Questo Elemento',
@@ -1771,25 +1743,17 @@ const IT: StudioDict = {
   photoDropHint: 'JPG, PNG o WEBP — alta risoluzione consigliata',
   photoUsingDefault: 'Foto predefinita in uso',
   doneBtn: 'Fatto',
-  coBadge: 'Pagamento Sicuro sul Sito',
   coStep1: '1. Completa il Pagamento',
   coStep2: '2. Conferma e Sblocca il Link',
   coInstaTitle: 'Paga con InstaPay',
-  coVfTitle: 'Paga con Vodafone Cash',
-  coApplePayTitle: 'Pagamento Apple Pay',
-  coVisaTitle: 'Pagamento Visa / Mastercard',
+  coVfTitle: 'Paga con Portafoglio Elettronico',
   coOpenInsta: (p) => `Apri InstaPay (${p} EGP)`,
   coOpenVf: (p) => `Avvia trasferimento (${p} EGP)`,
-  coLaunchApplePay: (p) => `Continua con Apple Pay (${p} EGP)`,
-  coLaunchVisa: (p) => `Continua con Visa / Mastercard (${p} EGP)`,
-  coCardHint: 'Dopo il pagamento, inserisci il codice riferimento o le ultime 4 cifre.',
   coCopy: 'Copia',
   coCopied: 'Copiato',
   coFullName: 'Nome completo',
   coContact: 'Telefono o Email',
   coTxRef: 'Numero riferimento trasferimento',
-  coTxRefCard: 'Rif. transazione',
-  coCardLast4: 'Ultime 4 cifre',
   coUploadReceipt: 'Carica screenshot ricevuta (obbligatorio)',
   coReceiptUploaded: '✓ Ricevuta allegata:',
   coConfirmBtn: (p) => `Conferma e Sblocca Link (${p} EGP)`,
@@ -1798,7 +1762,6 @@ const IT: StudioDict = {
   coErrContact: 'Inserisci telefono o email.',
   coErrRef: 'Inserisci il numero di riferimento.',
   coErrReceipt: 'Carica lo screenshot della ricevuta.',
-  coErrCard: 'Inserisci le ultime 4 cifre o il riferimento.',
   coErrVerify: 'Impossibile verificare il pagamento. Controlla i dati e riprova.',
   occasionLabels: {
     wedding: 'Matrimonio',

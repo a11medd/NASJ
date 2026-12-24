@@ -27,6 +27,12 @@ export function isCloudConfigured(): boolean {
   return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 }
 
+export function buildShareableShortUrl(origin: string, slug: string): string {
+  const cleanOrigin = origin.replace(/\/+$/, '');
+  const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.|10\.)/i.test(cleanOrigin);
+  return isLocal ? `${cleanOrigin}/?i=${slug}` : `${cleanOrigin}/i/${slug}`;
+}
+
 export function buildShortSlug(baseSlug: string, orderId?: string): string {
   const clean = (baseSlug || 'invite')
     .toLowerCase()
@@ -171,7 +177,7 @@ export async function publishInvitation(
         const origin = typeof window !== 'undefined' ? window.location.origin : '';
         return {
           slug,
-          shortUrl: `${origin}/?i=${slug}`,
+          shortUrl: buildShareableShortUrl(origin, slug),
           mode: 'cloud',
         };
       }

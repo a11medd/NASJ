@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { getOccasionCoverImage, useLiveConfig } from '../liveConfig';
+import { getDefaultPortraitPosition, getOccasionCoverImage, useLiveConfig } from '../liveConfig';
 
 export function HeroVideo({ preview = false }: { preview?: boolean }) {
   const { config } = useLiveConfig();
   const src = config.portraitUrl || getOccasionCoverImage(config.occasion);
-  const pos = config.portraitPosition || { x: 50, y: 78, zoom: 1 };
+  const pos = config.portraitPosition || getDefaultPortraitPosition(config.occasion);
   const mediaStyle = {
     objectPosition: `${pos.x}% ${pos.y}%`,
     transform: pos.zoom !== 1 ? `scale(${pos.zoom})` : undefined,

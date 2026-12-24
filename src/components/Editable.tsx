@@ -234,11 +234,13 @@ export function InlineEditorPopover() {
   const isAr = studioLang === 'ar';
   const boxRef = useRef<HTMLDivElement>(null);
   const [syncTheme, setSyncTheme] = useState(true);
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const [harmonySuggestionHex, setHarmonySuggestionHex] = useState<string | null>(null);
   const [pos, setPos] = useState<{ top: number; left: number; ready: boolean }>({ top: 80, left: 400, ready: false });
 
   useEffect(() => {
     setHarmonySuggestionHex(null);
+    setShowAdvanced(false);
     if (activeEdit?.id === 'envelope.cta' || activeEdit?.id?.startsWith('hero.')) {
       setSyncTheme(false);
     } else {
@@ -486,13 +488,19 @@ export function InlineEditorPopover() {
                     activeEdit.onChangeIcon?.(ic.id);
                     setActiveEdit({ ...activeEdit, iconValue: ic.id });
                   }}
-                  className={`flex flex-col items-center justify-center gap-1 rounded-xl border py-2 px-1 transition cursor-pointer ${
+                  className="nasj-pressable flex flex-col items-center justify-center gap-1 rounded-2xl border py-2 px-1 transition cursor-pointer"
+                  style={
                     selected
-                      ? 'bg-stone-900 text-white border-stone-900 shadow-xs'
-                      : 'bg-stone-50 text-stone-700 border-stone-200 hover:border-stone-500 hover:bg-white'
-                  }`}
+                      ? { backgroundColor: '#C45116', color: '#F8F4EC', borderColor: '#C45116' }
+                      : { backgroundColor: '#182437', color: '#F8F4EC', borderColor: '#182437' }
+                  }
                 >
-                  <GuidelineGlyph name={ic.id} className="w-5 h-5" />
+                  <span
+                    className="w-8 h-8 rounded-full flex items-center justify-center"
+                    style={{ backgroundColor: 'rgba(255, 255, 255, 0.14)' }}
+                  >
+                    <GuidelineGlyph name={ic.id} className="w-4 h-4" />
+                  </span>
                   <span className="text-[9.5px] font-semibold truncate max-w-full">
                     {isAr ? ic.labelAr : ic.labelEn}
                   </span>
@@ -634,7 +642,7 @@ export function InlineEditorPopover() {
           {activeEdit.onChangeText && (
             <div className="mb-3">
               <label className="block text-[11px] font-semibold text-stone-600 mb-1">
-                {st.edText} ({activeLanguage.name})
+                {st.edText} ({activeLanguage.name.replace(/\s*\([^)]*\)\s*/g, '')})
               </label>
               {activeEdit.multiline ? (
                 <textarea
@@ -665,23 +673,29 @@ export function InlineEditorPopover() {
             </div>
           )}
 
-          {/* Scope Toggle: Full Theme vs This Element Only */}
-          <div className="grid grid-cols-2 gap-1 rounded-xl bg-stone-100 p-1 mb-2.5">
+          {/* Scope Toggle: Full Theme vs This Element Only (Navy default -> Orange selected) */}
+          <div className="grid grid-cols-2 gap-1 rounded-full bg-[#182437] p-1 mb-2.5">
             <button
               type="button"
               onClick={() => setSyncTheme(true)}
-              className={`rounded-lg py-1.5 px-2 text-[10.5px] font-bold transition cursor-pointer ${
-                syncTheme ? 'bg-stone-900 text-white shadow-xs' : 'text-stone-600 hover:text-stone-900'
-              }`}
+              className="nasj-pressable rounded-full py-1.5 px-2 text-[10.5px] font-bold transition cursor-pointer"
+              style={
+                syncTheme
+                  ? { backgroundColor: '#C45116', color: '#F8F4EC' }
+                  : { backgroundColor: 'transparent', color: 'rgba(248, 244, 236, 0.85)' }
+              }
             >
               {st.edScopeTheme}
             </button>
             <button
               type="button"
               onClick={() => setSyncTheme(false)}
-              className={`rounded-lg py-1.5 px-2 text-[10.5px] font-bold transition cursor-pointer ${
-                !syncTheme ? 'bg-stone-900 text-white shadow-xs' : 'text-stone-600 hover:text-stone-900'
-              }`}
+              className="nasj-pressable rounded-full py-1.5 px-2 text-[10.5px] font-bold transition cursor-pointer"
+              style={
+                !syncTheme
+                  ? { backgroundColor: '#C45116', color: '#F8F4EC' }
+                  : { backgroundColor: 'transparent', color: 'rgba(248, 244, 236, 0.85)' }
+              }
             >
               {st.edScopeSingle}
             </button>
@@ -774,7 +788,7 @@ export function InlineEditorPopover() {
               >
                 {FONT_OPTIONS.map((f) => (
                   <option key={f.label} value={f.value}>
-                    {f.label}
+                    {!f.value && isAr ? 'الخط الافتراضي للقالب' : f.label}
                   </option>
                 ))}
               </select>
@@ -783,65 +797,79 @@ export function InlineEditorPopover() {
         </>
       )}
 
-      {/* Size & Position Controls (hidden for envelope body & dress-code color swatches) */}
+      {/* Progressive Disclosure: Advanced Size & Position inside collapsible extra settings */}
       {!activeEdit.isEnvelope && !activeEdit.onChangeSwatchColor && (
-        <div className="mb-3 rounded-xl bg-stone-50 border border-stone-200 p-2.5 space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-bold text-stone-800">
-            {st.edSizePos}
-          </span>
-          {(ox !== 0 || oy !== 0 || sc !== 1) && (
-            <button
-              type="button"
-              onClick={() => updateSingleStyle({ offsetX: 0, offsetY: 0, scale: 1 })}
-              className="text-[10px] font-semibold text-stone-500 underline cursor-pointer"
-            >
-              {st.edReset}
-            </button>
+        <div className="mb-3 rounded-xl bg-[#F8F4EC] border border-[#E2D8CA] overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setShowAdvanced((v) => !v)}
+            aria-expanded={showAdvanced}
+            className="w-full px-3 py-2 flex items-center justify-between gap-2 text-[11px] font-semibold text-[#182437] hover:bg-[#F1E9DC] cursor-pointer transition"
+          >
+            <span>{st.edAdvancedSettings}</span>
+            <span className="text-[10px] text-[#5A6475]">{showAdvanced ? '▲' : '▼'}</span>
+          </button>
+
+          {showAdvanced && (
+            <div className="px-3 pb-3 pt-1.5 border-t border-[#E6DCD0] space-y-2 nasj-step-enter">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10.5px] font-semibold text-[#5A6475]">
+                  {st.edSizePos}
+                </span>
+                {(ox !== 0 || oy !== 0 || sc !== 1) && (
+                  <button
+                    type="button"
+                    onClick={() => updateSingleStyle({ offsetX: 0, offsetY: 0, scale: 1 })}
+                    className="text-[10px] font-semibold text-[#182437] underline cursor-pointer"
+                  >
+                    {st.edReset}
+                  </button>
+                )}
+              </div>
+
+              {/* Size Slider */}
+              <div className="flex items-center gap-2" dir="ltr">
+                <span className="text-[10px] font-semibold text-[#5A6475] w-9">{Math.round(sc * 100)}%</span>
+                <input
+                  type="range"
+                  min={0.6}
+                  max={1.8}
+                  step={0.05}
+                  value={sc}
+                  onChange={(e) => updateSingleStyle({ scale: Number(e.target.value) })}
+                  className="flex-1 accent-[#182437] cursor-pointer"
+                  aria-label="Element size"
+                />
+              </div>
+
+              {/* Fine Position Nudger */}
+              <div className="flex items-center justify-between gap-2" dir="ltr">
+                <span className="text-[10px] font-mono text-[#5A6475]">
+                  X:{ox} · Y:{oy}
+                </span>
+                <div className="flex items-center gap-1">
+                  {(
+                    [
+                      ['←', -6, 0],
+                      ['↑', 0, -6],
+                      ['↓', 0, 6],
+                      ['→', 6, 0],
+                    ] as Array<[string, number, number]>
+                  ).map(([sym, dx, dy]) => (
+                    <button
+                      key={sym}
+                      type="button"
+                      onClick={() => updateSingleStyle({ offsetX: ox + dx, offsetY: oy + dy })}
+                      className="w-6 h-6 rounded-full border border-[#D9C7B0] bg-white text-[#182437] text-xs font-bold hover:bg-[#F4EFE6] cursor-pointer flex items-center justify-center"
+                    >
+                      {sym}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
           )}
         </div>
-
-        {/* Size Slider */}
-        <div className="flex items-center gap-2" dir="ltr">
-          <span className="text-[10px] font-semibold text-stone-500 w-9">{Math.round(sc * 100)}%</span>
-          <input
-            type="range"
-            min={0.6}
-            max={1.8}
-            step={0.05}
-            value={sc}
-            onChange={(e) => updateSingleStyle({ scale: Number(e.target.value) })}
-            className="flex-1 accent-[#C45116] cursor-pointer"
-            aria-label="Element size"
-          />
-        </div>
-
-        {/* Fine Position Nudger */}
-        <div className="flex items-center justify-between gap-2" dir="ltr">
-          <span className="text-[10px] font-mono text-stone-500">
-            X:{ox} · Y:{oy}
-          </span>
-          <div className="flex items-center gap-1">
-            {(
-              [
-                ['←', -6, 0],
-                ['↑', 0, -6],
-                ['↓', 0, 6],
-                ['→', 6, 0],
-              ] as Array<[string, number, number]>
-            ).map(([sym, dx, dy]) => (
-              <button
-                key={sym}
-                type="button"
-                onClick={() => updateSingleStyle({ offsetX: ox + dx, offsetY: oy + dy })}
-                className="w-6 h-6 rounded-md border border-stone-300 bg-white text-stone-800 text-xs font-bold hover:bg-stone-100 cursor-pointer flex items-center justify-center"
-              >
-                {sym}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
       )}
 
       <div className="flex items-center justify-between gap-2 pt-2 border-t border-stone-100">

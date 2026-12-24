@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 
 export function useCountdown(targetISO: string) {
-  const target = useMemo(() => new Date(targetISO).getTime(), [targetISO]);
+  const target = useMemo(() => {
+    const parsed = new Date(targetISO).getTime();
+    return Number.isFinite(parsed) ? parsed : 0;
+  }, [targetISO]);
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
-    if (Date.now() >= target) return;
+    if (!target || Date.now() >= target) return;
     let timer = 0;
     const tick = () => {
       const current = Date.now();
@@ -18,7 +21,7 @@ export function useCountdown(targetISO: string) {
     return () => window.clearTimeout(timer);
   }, [target]);
 
-  const diff = Math.max(0, target - now);
+  const diff = target > 0 ? Math.max(0, target - now) : 0;
   return {
     days: Math.floor(diff / 86_400_000),
     hours: Math.floor(diff / 3_600_000) % 24,

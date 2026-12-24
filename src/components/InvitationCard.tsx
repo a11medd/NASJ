@@ -11,7 +11,8 @@ export function InvitationCard() {
   const { t, dir, lang } = useLang();
   const { config, setConfig, isGuestView, isPreviewMode, setPhotoModalOpen } = useLiveConfig();
   const canEdit = !isGuestView && !isPreviewMode;
-  const { st } = useStudioLang();
+  const { st, studioLang } = useStudioLang();
+  const isAr = studioLang === 'ar';
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -81,7 +82,7 @@ export function InvitationCard() {
         <div className="hero-fullscreen__content lang-fade">
           <Editable
             id="hero.kicker"
-            label="Hero Kicker"
+            label={isAr ? 'العنوان العلوي للغلاف' : 'Hero Kicker'}
             as="p"
             className="hero-kicker"
             value={heroKicker}
@@ -96,7 +97,15 @@ export function InvitationCard() {
           >
             <Editable
               id="hero.groom"
-              label={config.showCoupleAmpersand ? 'First Name / Groom' : 'Main Name / Event Title'}
+              label={
+                config.showCoupleAmpersand
+                  ? isAr
+                    ? 'الاسم الأول'
+                    : 'First Name'
+                  : isAr
+                    ? 'الاسم / العنوان الرئيسي'
+                    : 'Main Name / Title'
+              }
               as="span"
               className="hero-name"
               value={groomText}
@@ -109,7 +118,7 @@ export function InvitationCard() {
               <>
                 <Editable
                   id="hero.amp"
-                  label="Ampersand (&)"
+                  label={isAr ? 'علامة الربط (&)' : 'Ampersand (&)'}
                   as="span"
                   className="hero-amp"
                   value={ampText}
@@ -124,7 +133,7 @@ export function InvitationCard() {
                 </Editable>
                 <Editable
                   id="hero.bride"
-                  label="Second Name / Bride"
+                  label={isAr ? 'الاسم الثاني' : 'Second Name'}
                   as="span"
                   className="hero-name"
                   value={brideText}
@@ -138,7 +147,7 @@ export function InvitationCard() {
 
           <Editable
             id="hero.date"
-            label="Hero Date"
+            label={isAr ? 'تاريخ الغلاف' : 'Hero Date'}
             as="p"
             className="hero-date"
             value={heroDate}
@@ -157,13 +166,13 @@ export function InvitationCard() {
             {config.showBismillah && (
               <Editable
                 id="intro.bismillah"
-                label="Bismillah"
+                label={isAr ? 'البسملة' : 'Bismillah'}
                 as="p"
                 className="verse-bismillah"
                 value={config.bismillahText}
                 onChangeText={(v) => setConfig((prev) => ({ ...prev, bismillahText: v }))}
                 onDelete={() => setConfig((prev) => ({ ...prev, showBismillah: false }))}
-                deleteLabel="Remove"
+                deleteLabel={isAr ? 'حذف' : 'Remove'}
               >
                 <span lang="ar" dir="rtl">
                   {config.bismillahText}
@@ -175,14 +184,14 @@ export function InvitationCard() {
               <>
                 <Editable
                   id="intro.verse"
-                  label="Quranic Verse / Quote"
+                  label={isAr ? 'الآية الكريمة / العبارة' : 'Verse / Quote'}
                   as="p"
                   className="verse"
                   multiline
                   value={config.verse}
                   onChangeText={(v) => setConfig((prev) => ({ ...prev, verse: v }))}
                   onDelete={() => setConfig((prev) => ({ ...prev, showVerse: false }))}
-                  deleteLabel="Remove Verse"
+                  deleteLabel={isAr ? 'حذف الآية' : 'Remove Verse'}
                 >
                   <span lang="ar" dir="rtl">
                     {config.verse}
@@ -190,7 +199,7 @@ export function InvitationCard() {
                 </Editable>
                 <Editable
                   id="intro.verseRef"
-                  label="Verse Reference"
+                  label={isAr ? 'اسم السورة / المرجع' : 'Verse Reference'}
                   as="p"
                   className="verse-ref"
                   value={config.verseRef}
@@ -206,14 +215,14 @@ export function InvitationCard() {
               </>
             )}
 
-            <Editable id="ornament.dividerTop" label="Ornament / الزخرفة" as="div" className="inline-block w-full">
+            <Editable id="ornament.dividerTop" label={isAr ? 'الزخرفة' : 'Ornament'} as="div" className="inline-block w-full">
               <Divider className="card-divider" />
             </Editable>
 
             <div className="lang-fade">
               <Editable
                 id="intro.title"
-                label="Invitation Title"
+                label={isAr ? 'عنوان الدعوة' : 'Invitation Title'}
                 as="h2"
                 className="invite-title foil-ink"
                 value={inviteTitle}
@@ -223,7 +232,7 @@ export function InvitationCard() {
               </Editable>
               <Editable
                 id="intro.salutation"
-                label="Salutation"
+                label={isAr ? 'التحية الترحيبية' : 'Salutation'}
                 as="p"
                 className="invite-salutation"
                 value={inviteSalutation}
@@ -233,7 +242,7 @@ export function InvitationCard() {
               </Editable>
               <Editable
                 id="intro.message"
-                label="Invitation Message"
+                label={isAr ? 'نص الدعوة' : 'Invitation Message'}
                 as="p"
                 className="phrasing"
                 multiline
@@ -244,7 +253,7 @@ export function InvitationCard() {
               </Editable>
             </div>
 
-            <Editable id="ornament.dividerBottom" label="Ornament / الزخرفة" as="div" className="inline-block w-full">
+            <Editable id="ornament.dividerBottom" label={isAr ? 'الزخرفة' : 'Ornament'} as="div" className="inline-block w-full">
               <Divider className="card-divider card-divider--end" />
             </Editable>
             <div className="card-monogram" dir="ltr">
@@ -261,7 +270,7 @@ export function InvitationCard() {
                 <>
                   <Editable
                     id="intro.monogramAmp"
-                    label="Monogram (&)"
+                    label={isAr ? 'علامة الربط (&)' : 'Monogram (&)'}
                     as="span"
                     value={ampText}
                     onChangeText={(v) =>

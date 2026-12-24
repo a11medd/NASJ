@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { hexToHsv, hsvToHex } from '../lib/colorTheme';
+import { useStudioLang } from '../studioI18n';
 
 export interface SwatchItem {
   hex: string;
@@ -32,6 +33,8 @@ export function ProColorPicker({
   compact = false,
 }: ProColorPickerProps) {
   const [open, setOpen] = useState(false);
+  const { studioLang } = useStudioLang();
+  const isAr = studioLang === 'ar';
 
   const hsvRef = useRef(hexToHsv(value || '#2D3A2E'));
   const latestHexRef = useRef((value || '#2D3A2E').toUpperCase());
@@ -69,6 +72,19 @@ export function ProColorPicker({
     latestHexRef.current = value.toUpperCase();
     syncDomVisuals(nextHsv.h, nextHsv.s, nextHsv.v, value);
   }, [value, open]);
+
+  // Close color spectrum panel on Escape key
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        setOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
 
   const applyFromSv = (clientX: number, clientY: number) => {
     const el = svBoxRef.current;
@@ -116,6 +132,7 @@ export function ProColorPicker({
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
           title={addLabel}
           aria-label={addLabel}
           className={`${swatchSize} rounded-full relative flex items-center justify-center cursor-pointer transition-transform hover:scale-105 shrink-0 ${
@@ -246,9 +263,9 @@ export function ProColorPicker({
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="rounded-lg bg-stone-900 text-white px-2.5 py-1 text-[11px] font-bold hover:bg-stone-800 cursor-pointer"
+              className="rounded-lg bg-[#182437] text-[#F8F4EC] px-2.5 py-1 text-[11px] font-bold hover:bg-[#C45116] transition cursor-pointer"
             >
-              OK
+              {isAr ? 'تم' : 'OK'}
             </button>
           </div>
         </div>

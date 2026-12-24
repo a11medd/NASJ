@@ -1,43 +1,15 @@
 -- ============================================================================
 -- NASJ (نَسج.) Production Database & Storage Schema for Supabase
 -- Includes:
---   1. Clean short links (https://nasj-seven.vercel.app/?i=karim-nour-4821)
+--   1. Clean short links (https://nasj-seven.vercel.app/i/karim-nour-4821)
 --   2. Permanent cloud storage for customer photos, custom MP3 audio & receipts
---   3. Receipt submission & 1-tap Telegram Admin Approval workflow
+--   3. Receipt submission & 1-tap Telegram Admin Approval workflow (Zero-PII)
 -- ============================================================================
 
--- 1. Published Invitations Table
-create table if not exists public.invitations (
-  slug text primary key,
-  order_id text not null,
-  plan text not null check (plan in ('basic', 'vip')),
-  occasion text not null,
-  config jsonb not null,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-
-create index if not exists idx_invitations_order_id on public.invitations (order_id);
-
-alter table public.invitations enable row level security;
-
-create policy "Public read published invitations"
-  on public.invitations for select
-  to anon, authenticated
-  using (true);
-
-create policy "Allow insert published invitations"
-  on public.invitations for insert
-  to anon, authenticated
-  with check (true);
-
-create policy "Allow update published invitations"
-  on public.invitations for update
-  to anon, authenticated
-  using (true)
-  with check (true);
-
--- 2. Payment Orders Table (Pending Review -> Telegram Admin Approved / Rejected)
+-- 1. Payment Orders Table (Pending Review -> Telegram Admin Approved / Rejected)
+-- Strictly locked down via RLS: ZERO direct anon/authenticated policies.
+-- All order submissions & status polling run exclusively through the `order-review`
+-- and `telegram-webhook` Edge Functions using service_role.
 create table if not exists public.orders (
   order_id text primary key,
   method text not null check (method in ('instapay', 'vodafone_cash', 'fawaterk', 'apple_pay', 'card')),
@@ -58,18 +30,76 @@ create table if not exists public.orders (
 
 alter table public.orders enable row level security;
 
--- Anon clients can never self-approve or read other customers' PII.
--- All status checks and admin approvals go through Supabase Edge Functions (service_role).
-create policy "Allow order submission"
-  on public.orders for insert
+-- 2. Private Helper Schema (not exposed via PostgREST Data API)
+create schema if not exists private;
+revoke all on schema private from public;
+grant usage on schema private to anon, authenticated;
+
+create or replace function private.is_order_approved(p_order_id text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.orders o
+    where o.order_id = p_order_id
+      and o.status = 'approved'
+  );
+$$;
+
+revoke all on function private.is_order_approved(text) from public;
+grant execute on function private.is_order_approved(text) to anon, authenticated;
+
+-- 3. Published Invitations Table (only approved orders may publish or update)
+create table if not exists public.invitations (
+  slug text primary key,
+  order_id text not null,
+  plan text not null check (plan in ('basic', 'vip')),
+  occasion text not null,
+  config jsonb not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_invitations_order_id on public.invitations (order_id);
+
+alter table public.invitations enable row level security;
+
+create policy "Public read published invitations"
+  on public.invitations for select
+  to anon, authenticated
+  using (char_length(slug) >= 3);
+
+create policy "Insert approved invitations"
+  on public.invitations for insert
   to anon, authenticated
   with check (
-    status = 'pending_review'
-    and length(trim(order_id)) >= 6
-    and amount_egp in (499, 899)
+    slug ~ '^[a-z0-9-]{3,64}$'
+    and char_length(order_id) >= 5
+    and plan in ('basic', 'vip')
+    and config is not null
+    and private.is_order_approved(order_id)
   );
 
--- 3. Public Media Bucket for Customer Cover Photos, Custom Audio & Payment Receipts
+create policy "Update approved invitations"
+  on public.invitations for update
+  to anon, authenticated
+  using (
+    char_length(order_id) >= 5
+    and private.is_order_approved(order_id)
+  )
+  with check (
+    slug ~ '^[a-z0-9-]{3,64}$'
+    and char_length(order_id) >= 5
+    and plan in ('basic', 'vip')
+    and config is not null
+    and private.is_order_approved(order_id)
+  );
+
+-- 4. Public Media Bucket for Customer Cover Photos, Custom Audio & Payment Receipts
 insert into storage.buckets (id, name, public)
 values ('nasj-media', 'nasj-media', true)
 on conflict (id) do nothing;
@@ -79,13 +109,22 @@ create policy "Public read nasj-media"
   to anon, authenticated
   using (bucket_id = 'nasj-media');
 
-create policy "Allow upload to nasj-media"
+create policy "Upload cover or audio to nasj-media"
   on storage.objects for insert
   to anon, authenticated
-  with check (bucket_id = 'nasj-media');
+  with check (
+    bucket_id = 'nasj-media'
+    and (storage.foldername(name))[1] = any (array['covers'::text, 'audio'::text, 'receipts'::text])
+  );
 
-create policy "Allow upsert in nasj-media"
+create policy "Upsert cover or audio in nasj-media"
   on storage.objects for update
   to anon, authenticated
-  using (bucket_id = 'nasj-media')
-  with check (bucket_id = 'nasj-media');
+  using (
+    bucket_id = 'nasj-media'
+    and (storage.foldername(name))[1] = any (array['covers'::text, 'audio'::text, 'receipts'::text])
+  )
+  with check (
+    bucket_id = 'nasj-media'
+    and (storage.foldername(name))[1] = any (array['covers'::text, 'audio'::text, 'receipts'::text])
+  );

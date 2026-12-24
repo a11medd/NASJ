@@ -2,7 +2,7 @@ export default async function handler(req: any, res: any) {
   const slug = String(req.query?.slug || '').trim().replace(/[^a-z0-9-]/gi, '').toLowerCase();
   const host = req.headers?.['x-forwarded-host'] || req.headers?.host || '';
   const proto = req.headers?.['x-forwarded-proto'] || 'https';
-  const baseUrl = (process.env.PUBLIC_SITE_URL || (host ? `${proto}://${host}` : 'https://nasj.vercel.app')).replace(/\/+$/, '');
+  const baseUrl = (process.env.PUBLIC_SITE_URL || (host ? `${proto}://${host}` : 'https://nasj-seven.vercel.app')).replace(/\/+$/, '');
 
   let title = 'نَسج. NASJ — دعوة إلكترونية خاصة';
   let description = 'اضغط لفتح دعوتك الإلكترونية المصمّمة عبر نَسج.';
@@ -60,6 +60,6 @@ export default async function handler(req: any, res: any) {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=300');
   res.status(200).send(
-    `<!doctype html><html lang="ar"><head><meta charset="UTF-8" /><title>${esc(title)}</title><meta property="og:type" content="website" /><meta property="og:title" content="${esc(title)}" /><meta property="og:description" content="${esc(description)}" /><meta property="og:image" content="${esc(image)}" /><meta property="og:url" content="${esc(targetUrl)}" /><meta name="twitter:card" content="summary_large_image" /><meta name="twitter:title" content="${esc(title)}" /><meta name="twitter:description" content="${esc(description)}" /><meta name="twitter:image" content="${esc(image)}" /><meta http-equiv="refresh" content="0;url=${esc(targetUrl)}" /></head><body><script>window.location.replace(${JSON.stringify(targetUrl)});</script><a href="${esc(targetUrl)}">Open Invitation</a></body></html>`,
+    `<!doctype html><html lang="ar"><head><meta charset="UTF-8" /><title>${esc(title)}</title><meta property="og:type" content="website" /><meta property="og:title" content="${esc(title)}" /><meta property="og:description" content="${esc(description)}" /><meta property="og:image" content="${esc(image)}" /><meta property="og:image:type" content="image/jpeg" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:url" content="${esc(targetUrl)}" /><meta name="twitter:card" content="summary_large_image" /><meta name="twitter:title" content="${esc(title)}" /><meta name="twitter:description" content="${esc(description)}" /><meta name="twitter:image" content="${esc(image)}" /><meta http-equiv="refresh" content="0;url=${esc(targetUrl)}" /></head><body><script>window.location.replace(${JSON.stringify(targetUrl)});</script><a href="${esc(targetUrl)}">Open Invitation</a></body></html>`,
   );
 }

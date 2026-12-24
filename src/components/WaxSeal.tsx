@@ -222,7 +222,7 @@ export function RsvpSeal({ className = '', children, onClick, href }: {
 
           <filter id={id('dome')} x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
             <feGaussianBlur in="SourceAlpha" stdDeviation="6" result="blur" />
-            <feSpecularLighting in="blur" surfaceScale="7" specularConstant="0.6" specularExponent="18" lightingColor="#e2ede0" result="spec">
+            <feSpecularLighting in="blur" surfaceScale="7" specularConstant="0.6" specularExponent="18" lightingColor="#ffffff" result="spec">
               <fePointLight x="48" y="28" z="190" />
             </feSpecularLighting>
             <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn" />
@@ -231,13 +231,13 @@ export function RsvpSeal({ className = '', children, onClick, href }: {
 
           <filter id={id('emboss')} x="-15%" y="-15%" width="130%" height="130%" colorInterpolationFilters="sRGB">
             <feGaussianBlur in="SourceAlpha" stdDeviation="0.9" result="b" />
-            <feSpecularLighting in="b" surfaceScale="2.4" specularConstant="0.8" specularExponent="14" lightingColor="#f0f7ef" result="s">
+            <feSpecularLighting in="b" surfaceScale="2.4" specularConstant="0.8" specularExponent="14" lightingColor="#ffffff" result="s">
               <feDistantLight azimuth="225" elevation="42" />
             </feSpecularLighting>
             <feComposite in="s" in2="SourceAlpha" operator="in" result="si" />
             <feOffset in="SourceAlpha" dx="1.1" dy="1.6" result="o" />
             <feGaussianBlur in="o" stdDeviation="0.9" result="ob" />
-            <feFlood floodColor="#0c120a" floodOpacity="0.75" />
+            <feFlood floodColor="#000000" floodOpacity="0.55" />
             <feComposite in2="ob" operator="in" result="sh" />
             <feMerge>
               <feMergeNode in="sh" />

@@ -23,13 +23,7 @@ const ORDER_ID_KEY = 'invite-studio-order-id-v1';
 const PAID_ORDERS_KEY = 'invite-studio-paid-orders-v1';
 const REVIEW_STATUS_KEY = 'nasj-order-review-status-v1';
 
-export function getOrCreateOrderId(): string {
-  try {
-    const existing = window.localStorage.getItem(ORDER_ID_KEY);
-    if (existing && /^INV-[A-Z0-9]{6}$/.test(existing)) return existing;
-  } catch {
-    /* ignore */
-  }
+function generateFreshOrderId(): string {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let code = '';
   for (let i = 0; i < 6; i++) {
@@ -42,6 +36,28 @@ export function getOrCreateOrderId(): string {
     /* ignore */
   }
   return orderId;
+}
+
+export function getOrCreateOrderId(): string {
+  try {
+    const existing = window.localStorage.getItem(ORDER_ID_KEY);
+    if (existing && /^INV-[A-Z0-9]{6}$/.test(existing)) return existing;
+  } catch {
+    /* ignore */
+  }
+  return generateFreshOrderId();
+}
+
+/**
+ * Ensures returning customers who already paid for a previous invitation
+ * receive a fresh Order ID when starting a brand-new template design.
+ */
+export function rotateOrderIdIfPaid(): string {
+  const current = getOrCreateOrderId();
+  if (isOrderPaid(current)) {
+    return generateFreshOrderId();
+  }
+  return current;
 }
 
 export function isOrderPaid(orderId: string): boolean {

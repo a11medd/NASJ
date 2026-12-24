@@ -11,9 +11,9 @@ Self-serve digital invitation studio built with **React + TypeScript + Vite + Ta
   - **باقة VIP (899 EGP):** Theme-matched 3D gatefold envelope, embossed wax seal with live initials, bilingual support (7 languages), Egyptian/Arabic/English song library + custom audio upload, and WhatsApp RSVP wax seal.
 - **Live Split-Screen Customizer:** Direct inline editing for texts, colors, icons, fonts, photo focal-point framing, drag/resize positioning, 50-step Undo/Redo, and auto-saved drafts.
 - **Receipt Verification via Telegram 1-Tap Approval:**
-  - Customer transfers via **InstaPay** or **Vodafone Cash** and uploads the receipt screenshot.
+  - Customer transfers via **InstaPay** or **E-Wallet (محفظة إلكترونية)** and uploads the receipt screenshot.
   - Link remains strictly **LOCKED** (`pending_review`) while the merchant receives an instant Telegram message containing the receipt photo, transfer reference, and **Approve / Reject** inline buttons.
-  - One tap on **Approve** updates Supabase and automatically unlocks & publishes the customer's short link (`/?i=<slug>`).
+  - One tap on **Approve** updates Supabase and automatically unlocks & publishes the customer's short link (`/i/<slug>`).
 
 ## Quick Start
 

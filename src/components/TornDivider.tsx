@@ -80,49 +80,31 @@ export function TornDivider({ variant = 1, tone = 'light', className = '' }: Tor
   const uid = useSafeId(`torn-fiber-${variant}-${tone}`);
   const seed = SEEDS[variant] ?? SEEDS[1];
   const { mainPath, fiberPath, rimLine } = useMemo(
-    () => (isDark ? { mainPath: '', fiberPath: '', rimLine: '' } : generateTornPaths(seed, 1200, 140)),
-    [seed, isDark]
+    () => generateTornPaths(seed, 1200, 140),
+    [seed],
   );
 
   if (isDark) {
-    const filterId = `${uid}-paper-tear`;
     return (
       <div className={`torn-divider torn-divider--dark ${className}`} aria-hidden="true">
         <svg
-          viewBox="0 0 1200 72"
+          viewBox="0 -14 1200 78"
           preserveAspectRatio="none"
           xmlns="http://www.w3.org/2000/svg"
         >
-          <defs>
-            {/* Multi-octave fractal paper-fiber displacement for an authentic hand-torn deckle edge */}
-            <filter id={filterId} x="-5%" y="-30%" width="110%" height="160%" colorInterpolationFilters="sRGB">
-              <feTurbulence
-                type="fractalNoise"
-                baseFrequency="0.018 0.08"
-                numOctaves="4"
-                seed="17"
-                result="noise"
-              />
-              <feDisplacementMap
-                in="SourceGraphic"
-                in2="noise"
-                scale="18"
-                xChannelSelector="R"
-                yChannelSelector="G"
-                result="torn"
-              />
-              <feDropShadow dx="0" dy="3" stdDeviation="2.5" floodColor="#111812" floodOpacity="0.32" />
-            </filter>
-          </defs>
-
-          {/* Theme-synced footer backing (CSS var for 120fps live dragging) */}
-          <rect x="0" y="0" width="1200" height="72" style={{ fill: `var(--brand-primary, ${config.theme.primary})` }} />
-
-          {/* Upper section paper with hand-torn bottom edge */}
+          {/* Subtle fiber shadow peeking behind the dark footer torn edge */}
           <path
-            d="M -40,-20 L 1240,-20 L 1240,36 C 1060,26 920,46 740,34 C 560,22 390,44 210,32 C 110,26 40,38 -40,34 Z"
-            style={{ fill: `var(--brand-surface-alt, ${config.theme.surfaceAlt})` }}
-            filter={`url(#${filterId})`}
+            d={fiberPath}
+            fill={`var(--brand-primary, ${config.theme.primary})`}
+            fillOpacity="0.28"
+            className="torn-divider__fiber"
+          />
+
+          {/* Main torn paper edge filled with the EXACT footer color (transparent top — zero white gap!) */}
+          <path
+            d={mainPath}
+            className="torn-divider__main"
+            style={{ fill: `var(--brand-primary, ${config.theme.primary})` }}
           />
         </svg>
       </div>

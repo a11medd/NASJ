@@ -38,12 +38,14 @@ function SectionHeading({
   onChangeSubtitle?: (v: string) => void;
   ornament?: ReactNode;
 }) {
+  const { studioLang } = useStudioLang();
+  const isAr = studioLang === 'ar';
   return (
     <Reveal>
       {kicker !== undefined && (
         <Editable
           id={`${idPrefix}.kicker`}
-          label="Section Kicker"
+          label={isAr ? 'العنوان الفرعي العلوي' : 'Section Kicker'}
           as="p"
           className="section-kicker"
           value={kicker}
@@ -54,7 +56,7 @@ function SectionHeading({
       )}
       <Editable
         id={`${idPrefix}.title`}
-        label="Section Title"
+        label={isAr ? 'عنوان القسم' : 'Section Title'}
         as="h2"
         className="section-title"
         value={title}
@@ -72,7 +74,7 @@ function SectionHeading({
       {subtitle !== undefined && (
         <Editable
           id={`${idPrefix}.subtitle`}
-          label="Section Subtitle"
+          label={isAr ? 'وصف القسم' : 'Section Subtitle'}
           as="p"
           className="section-subtitle"
           value={subtitle}
@@ -168,6 +170,8 @@ function getCalendarLink(summary: string, locationName: string, eventDateISO: st
 
 export function SaveTheDate() {
   const { t, num, lang } = useLang();
+  const { studioLang } = useStudioLang();
+  const isAr = studioLang === 'ar';
   const c = t.calendar;
   const { config, setConfig } = useLiveConfig();
   const { year, monthIndex, day } = config.calendar;
@@ -201,7 +205,7 @@ export function SaveTheDate() {
         title={calTitle}
         onChangeTitle={(v) => setConfig((p) => ({ ...p, calendarTitle: { ...p.calendarTitle, [lang]: v } }))}
         ornament={
-          <Editable id="ornament.calendar" label="Ornament / الزخرفة" as="div" className="inline-block w-full">
+          <Editable id="ornament.calendar" label={isAr ? 'الزخرفة' : 'Ornament'} as="div" className="inline-block w-full">
             <FleuronRow center="star" className="fleuron-row fleuron-row--tight" />
           </Editable>
         }
@@ -212,7 +216,7 @@ export function SaveTheDate() {
           <div className="calendar-head">
             <Editable
               id="calendar.monthYear"
-              label="Calendar Month & Year"
+              label={isAr ? 'الشهر والسنة' : 'Calendar Month & Year'}
               as="span"
               className="calendar-month"
               value={monthYear}
@@ -244,7 +248,7 @@ export function SaveTheDate() {
           </div>
           <Editable
             id="calendar.caption"
-            label="Date Caption"
+            label={isAr ? 'تاريخ المناسبة' : 'Date Caption'}
             as="p"
             className="calendar-caption"
             value={displayDate}
@@ -263,6 +267,7 @@ export function SaveTheDate() {
                   description: `${getLoc(config.inviteMessage, lang)}\n${config.mapsUrl}`,
                   location: getLoc(config.venueName, lang),
                   startISO: config.eventDateISO,
+                  filename: `${config.slug || 'nasj-invitation'}.ics`,
                 });
               }
             }}
@@ -274,7 +279,7 @@ export function SaveTheDate() {
             </svg>
             <Editable
               id="calendar.addBtn"
-              label="Add to Calendar Button"
+              label={isAr ? 'زر الإضافة للتقويم' : 'Add to Calendar Button'}
               as="span"
               value={addBtn}
               onChangeText={(v) => setConfig((p) => ({ ...p, calendarAddBtn: { ...p.calendarAddBtn, [lang]: v } }))}
@@ -292,7 +297,8 @@ export function SaveTheDate() {
 
 export function Schedule() {
   const { t, lang, num } = useLang();
-  const { st } = useStudioLang();
+  const { st, studioLang } = useStudioLang();
+  const isAr = studioLang === 'ar';
   const { config, setConfig, isGuestView, isPreviewMode } = useLiveConfig();
   const canEdit = !isGuestView && !isPreviewMode;
   if (!config.sections.schedule) return null;
@@ -346,7 +352,7 @@ export function Schedule() {
                 <p className="timeline-time">
                   <Editable
                     id={`sched.${item.id}.time`}
-                    label="Event Time"
+                    label={isAr ? 'توقيت الفقرة' : 'Event Time'}
                     as="span"
                     className="foil-light"
                     value={item.time}
@@ -357,15 +363,15 @@ export function Schedule() {
                       }))
                     }
                     onAddSibling={addScheduleItem}
-                    addSiblingLabel="Add Event"
+                    addSiblingLabel={isAr ? 'إضافة فقرة' : 'Add Event'}
                     onDelete={() => deleteScheduleItem(item.id)}
-                    deleteLabel="Delete Event"
+                    deleteLabel={isAr ? 'حذف الفقرة' : 'Delete Event'}
                   >
                     {num(item.time)}
                   </Editable>
                   <Editable
                     id={`sched.${item.id}.meridiem`}
-                    label="AM / PM"
+                    label={isAr ? 'صباحًا / مساءً' : 'AM / PM'}
                     as="span"
                     value={itemMeridiem}
                     onChangeText={(v) =>
@@ -380,7 +386,7 @@ export function Schedule() {
                 </p>
                 <Editable
                   id={`sched.${item.id}.title`}
-                  label="Event Title"
+                  label={isAr ? 'عنوان الفقرة' : 'Event Title'}
                   as="p"
                   className="timeline-title"
                   value={itemTitle}
@@ -391,15 +397,15 @@ export function Schedule() {
                     }))
                   }
                   onAddSibling={addScheduleItem}
-                  addSiblingLabel="Add Event"
+                  addSiblingLabel={isAr ? 'إضافة فقرة' : 'Add Event'}
                   onDelete={() => deleteScheduleItem(item.id)}
-                  deleteLabel="Delete Event"
+                  deleteLabel={isAr ? 'حذف الفقرة' : 'Delete Event'}
                 >
                   {itemTitle}
                 </Editable>
                 <Editable
                   id={`sched.${item.id}.note`}
-                  label="Event Description"
+                  label={isAr ? 'وصف الفقرة' : 'Event Description'}
                   as="p"
                   className="timeline-note"
                   multiline
@@ -411,9 +417,9 @@ export function Schedule() {
                     }))
                   }
                   onAddSibling={addScheduleItem}
-                  addSiblingLabel="Add Event"
+                  addSiblingLabel={isAr ? 'إضافة فقرة' : 'Add Event'}
                   onDelete={() => deleteScheduleItem(item.id)}
-                  deleteLabel="Delete Event"
+                  deleteLabel={isAr ? 'حذف الفقرة' : 'Delete Event'}
                 >
                   {itemNote}
                 </Editable>
@@ -442,6 +448,8 @@ export function Schedule() {
 
 export function Venue() {
   const { t, lang } = useLang();
+  const { studioLang } = useStudioLang();
+  const isAr = studioLang === 'ar';
   const { config, setConfig } = useLiveConfig();
   if (!config.sections.venue) return null;
 
@@ -468,7 +476,7 @@ export function Venue() {
           <div className="venue-arch__inner">
             <Editable
               id="venue.icon"
-              label="Venue Icon / أيقونة المكان"
+              label={isAr ? 'أيقونة المكان' : 'Venue Icon'}
               as="span"
               className="venue-medallion"
               iconValue={config.venueIcon || 'pin'}
@@ -478,7 +486,7 @@ export function Venue() {
             </Editable>
             <Editable
               id="venue.name"
-              label="Venue Name"
+              label={isAr ? 'اسم القاعة / المكان' : 'Venue Name'}
               as="p"
               className="venue-name"
               value={venueName}
@@ -486,12 +494,12 @@ export function Venue() {
             >
               <span className="foil-light">{venueName}</span>
             </Editable>
-            <Editable id="ornament.venue" label="Ornament / الزخرفة" as="div" className="inline-block w-full">
+            <Editable id="ornament.venue" label={isAr ? 'الزخرفة' : 'Ornament'} as="div" className="inline-block w-full">
               <FleuronRow center="star" className="venue-fleuron" />
             </Editable>
             <Editable
               id="venue.date"
-              label="Venue Date"
+              label={isAr ? 'تاريخ المكان' : 'Venue Date'}
               as="p"
               className="venue-meta"
               value={venueDate}
@@ -501,7 +509,7 @@ export function Venue() {
             </Editable>
             <Editable
               id="venue.time"
-              label="Venue Time"
+              label={isAr ? 'وقت الحفل' : 'Event Time'}
               as="p"
               className="venue-meta venue-meta--time"
               value={displayTime}
@@ -518,7 +526,7 @@ export function Venue() {
                 <PinIcon className="btn-foil__icon" />
                 <Editable
                   id="venue.btn"
-                  label="Venue Button Label"
+                  label={isAr ? 'نص زر الموقع' : 'Map Button Text'}
                   as="span"
                   className="btn-foil__label"
                   value={venueBtn}
@@ -544,7 +552,8 @@ const toGlyph = (v: string | undefined, idx: number): GlyphName =>
 
 export function Guidelines() {
   const { t, lang } = useLang();
-  const { st } = useStudioLang();
+  const { st, studioLang } = useStudioLang();
+  const isAr = studioLang === 'ar';
   const { config, setConfig, setActiveEdit, isGuestView, isPreviewMode } = useLiveConfig();
   const canEdit = !isGuestView && !isPreviewMode;
   if (!config.sections.guidelines) return null;
@@ -601,15 +610,15 @@ export function Guidelines() {
                     type="button"
                     onClick={() => deleteMomentCard(item.id)}
                     className="studio-card-del-btn"
-                    title="Delete this card"
-                    aria-label="Delete this card"
+                    title={isAr ? 'حذف الكارت' : 'Delete this card'}
+                    aria-label={isAr ? 'حذف الكارت' : 'Delete this card'}
                   >
                     ✕
                   </button>
                 )}
                 <Editable
                   id={`moment.${item.id}.icon`}
-                  label="Card Icon / أيقونة الكارت"
+                  label={isAr ? 'أيقونة الكارت' : 'Card Icon'}
                   as="span"
                   className="guideline-medallion"
                   iconValue={toGlyph(item.icon, i)}
@@ -624,7 +633,7 @@ export function Guidelines() {
                 </Editable>
                 <Editable
                   id={`moment.${item.id}.title`}
-                  label="Card Title"
+                  label={isAr ? 'عنوان الكارت' : 'Card Title'}
                   as="h3"
                   className="guideline-title"
                   value={cardTitle}
@@ -635,16 +644,16 @@ export function Guidelines() {
                     }))
                   }
                   onAddSibling={addMomentCard}
-                  addSiblingLabel="Add Card"
+                  addSiblingLabel={isAr ? 'إضافة كارت' : 'Add Card'}
                   onDelete={() => deleteMomentCard(item.id)}
-                  deleteLabel="Delete Card"
+                  deleteLabel={isAr ? 'حذف الكارت' : 'Delete Card'}
                 >
                   {cardTitle}
                 </Editable>
                 {cardText && (
                   <Editable
                     id={`moment.${item.id}.text`}
-                    label="Card Description"
+                    label={isAr ? 'وصف الكارت' : 'Card Description'}
                     as="p"
                     className="guideline-text"
                     multiline
@@ -656,9 +665,9 @@ export function Guidelines() {
                       }))
                     }
                     onAddSibling={addMomentCard}
-                    addSiblingLabel="Add Card"
+                    addSiblingLabel={isAr ? 'إضافة كارت' : 'Add Card'}
                     onDelete={() => deleteMomentCard(item.id)}
-                    deleteLabel="Delete Card"
+                    deleteLabel={isAr ? 'حذف الكارت' : 'Delete Card'}
                   >
                     {cardText}
                   </Editable>
@@ -672,7 +681,7 @@ export function Guidelines() {
                           {gi > 0 && <div className="dresscode-divider" aria-hidden="true" />}
                           <Editable
                             id={`moment.${item.id}.dc.${gi}.text`}
-                            label="Dress Code Group"
+                            label={isAr ? 'مجموعة ألوان الملابس' : 'Dress Code Group'}
                             as="p"
                             className="guideline-text dresscode-text"
                             value={groupText}
@@ -772,7 +781,7 @@ export function Guidelines() {
                                   />
                                   <Editable
                                     id={`moment.${item.id}.dc.${gi}.sw.${si}`}
-                                    label="Color Name"
+                                    label={isAr ? 'اسم اللون' : 'Color Name'}
                                     as="span"
                                     className="dresscode-label"
                                     value={swatchLabel}
@@ -875,7 +884,8 @@ export function Guidelines() {
 
 export function CustomSections() {
   const { lang } = useLang();
-  const { st } = useStudioLang();
+  const { st, studioLang } = useStudioLang();
+  const isAr = studioLang === 'ar';
   const { config, setConfig, isGuestView, isPreviewMode } = useLiveConfig();
   const canEdit = !isGuestView && !isPreviewMode;
   if (!config.customSections || config.customSections.length === 0) return null;
@@ -962,14 +972,15 @@ export function CustomSections() {
                           type="button"
                           onClick={() => deleteCard(card.id)}
                           className="studio-card-del-btn"
-                          title="Delete card"
+                          title={isAr ? 'حذف الكارت' : 'Delete card'}
+                          aria-label={isAr ? 'حذف الكارت' : 'Delete card'}
                         >
                           ✕
                         </button>
                       )}
                       <Editable
                         id={`custom.${sec.id}.${card.id}.icon`}
-                        label="Card Icon / أيقونة الكارت"
+                        label={isAr ? 'أيقونة الكارت' : 'Card Icon'}
                         as="span"
                         className="guideline-medallion"
                         iconValue={toGlyph(card.icon, cIdx)}
@@ -988,7 +999,7 @@ export function CustomSections() {
                       </Editable>
                       <Editable
                         id={`custom.${sec.id}.${card.id}.title`}
-                        label="Card Title"
+                        label={isAr ? 'عنوان الكارت' : 'Card Title'}
                         as="h3"
                         className="guideline-title"
                         value={cTitle}
@@ -1003,15 +1014,15 @@ export function CustomSections() {
                           }))
                         }
                         onAddSibling={addCard}
-                        addSiblingLabel="Add Box"
+                        addSiblingLabel={isAr ? 'إضافة كارت' : 'Add Box'}
                         onDelete={() => deleteCard(card.id)}
-                        deleteLabel="Delete Box"
+                        deleteLabel={isAr ? 'حذف الكارت' : 'Delete Box'}
                       >
                         {cTitle}
                       </Editable>
                       <Editable
                         id={`custom.${sec.id}.${card.id}.text`}
-                        label="Card Text"
+                        label={isAr ? 'نص الكارت' : 'Card Text'}
                         as="p"
                         className="guideline-text"
                         multiline
@@ -1027,9 +1038,9 @@ export function CustomSections() {
                           }))
                         }
                         onAddSibling={addCard}
-                        addSiblingLabel="Add Box"
+                        addSiblingLabel={isAr ? 'إضافة كارت' : 'Add Box'}
                         onDelete={() => deleteCard(card.id)}
-                        deleteLabel="Delete Box"
+                        deleteLabel={isAr ? 'حذف الكارت' : 'Delete Box'}
                       >
                         {cText}
                       </Editable>
@@ -1060,6 +1071,8 @@ export function CustomSections() {
 
 export function Gratitude() {
   const { t, lang } = useLang();
+  const { studioLang } = useStudioLang();
+  const isAr = studioLang === 'ar';
   const { config, setConfig } = useLiveConfig();
   if (!config.sections.gratitude) return null;
 
@@ -1083,7 +1096,7 @@ export function Gratitude() {
         <div className="glass-panel gratitude-card">
           <Editable
             id="gratitude.text"
-            label="Gratitude Message"
+            label={isAr ? 'رسالة الشكر' : 'Gratitude Message'}
             as="p"
             className="gratitude-text"
             multiline
@@ -1092,7 +1105,7 @@ export function Gratitude() {
           >
             {text}
           </Editable>
-          <Editable id="ornament.gratitude" label="Ornament / الزخرفة" as="div" className="inline-block w-full">
+          <Editable id="ornament.gratitude" label={isAr ? 'الزخرفة' : 'Ornament'} as="div" className="inline-block w-full">
             <FleuronRow center="heart" className="fleuron-row fleuron-row--tight" />
           </Editable>
         </div>
@@ -1105,7 +1118,7 @@ export function Gratitude() {
             <RsvpSeal className="rsvp-seal-btn" href={rsvpHref}>
               <Editable
                 id="gratitude.rsvpLabel"
-                label="RSVP Button Text"
+                label={isAr ? 'نص زر تأكيد الحضور' : 'RSVP Button Text'}
                 as="span"
                 className="rsvp-seal-label"
                 value={rsvpLabel}
@@ -1116,7 +1129,7 @@ export function Gratitude() {
             </RsvpSeal>
             <Editable
               id="gratitude.rsvpNote"
-              label="RSVP Note"
+              label={isAr ? 'ملاحظة تأكيد الحضور' : 'RSVP Note'}
               as="p"
               className="rsvp-note"
               value={rsvpNote}
@@ -1141,6 +1154,8 @@ const STORE_CTA_URL =
 
 export function Footer() {
   const { t, lang } = useLang();
+  const { studioLang } = useStudioLang();
+  const isAr = studioLang === 'ar';
   const { config, setConfig } = useLiveConfig();
   const [copied, setCopied] = useState(false);
 
@@ -1151,7 +1166,7 @@ export function Footer() {
   const venueName = getLoc(config.venueName, lang);
 
   const onShare = async () => {
-    const shareUrl = `${window.location.origin}${window.location.pathname}${window.location.hash}`;
+    const shareUrl = `${window.location.origin}${window.location.pathname}${window.location.search}${window.location.hash}`;
     if (navigator.share) {
       try {
         await navigator.share({
@@ -1174,17 +1189,15 @@ export function Footer() {
   };
 
   return (
-    <>
+    <footer className="footer-luxury bg-[#2D3A2E] text-white pt-10 pb-8 px-4 text-center relative z-10 lang-fade">
       <TornDivider variant={4} tone="dark" className="torn-divider--footer" />
-
-      <footer className="footer-luxury bg-[#2D3A2E] text-white pt-10 pb-8 px-4 text-center relative z-10 lang-fade">
-        <Reveal>
+      <Reveal>
           <div className="max-w-[420px] mx-auto">
             {/* Couple / Event Names */}
             <p className="footer-couple-names text-2xl sm:text-3xl font-serif text-white tracking-widest mb-2 font-medium">
               <Editable
                 id="footer.groom"
-                label="Footer First Name"
+                label={isAr ? 'الاسم الأول في الفوتر' : 'Footer First Name'}
                 as="span"
                 value={groom}
                 onChangeText={(v) => setConfig((p) => ({ ...p, groom: { ...p.groom, [lang]: v } }))}
@@ -1195,7 +1208,7 @@ export function Footer() {
                 <>
                   <Editable
                     id="footer.amp"
-                    label="Ampersand / علامة (&)"
+                    label={isAr ? 'علامة الربط (&)' : 'Ampersand (&)'}
                     as="span"
                     value={ampText}
                     onChangeText={(v) =>
@@ -1209,7 +1222,7 @@ export function Footer() {
                   </Editable>
                   <Editable
                     id="footer.bride"
-                    label="Footer Second Name"
+                    label={isAr ? 'الاسم الثاني في الفوتر' : 'Footer Second Name'}
                     as="span"
                     value={bride}
                     onChangeText={(v) => setConfig((p) => ({ ...p, bride: { ...p.bride, [lang]: v } }))}
@@ -1268,7 +1281,6 @@ export function Footer() {
           </div>
         </Reveal>
       </footer>
-    </>
   );
 }
 
