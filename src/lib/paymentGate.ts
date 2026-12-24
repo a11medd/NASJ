@@ -1,12 +1,11 @@
 /**
- * 100% In-Site Payment Verification & Invitation Link Unlock Gate.
- * Locks the shareable invitation link until payment is confirmed inside the website
- * (via receipt + transfer reference, card/Apple Pay confirmation, or backend webhook).
+ * NASJ In-Site Payment Gate & Admin Review State.
+ * The shareable invitation link remains strictly LOCKED until the admin reviews
+ * the uploaded transfer receipt via Telegram and taps Approve (`status === 'approved'`).
  */
 
-import { recordOrderInCloud } from './cloudBackend';
-
-export type PaymentMethodId = 'fawaterk' | 'instapay' | 'vodafone_cash';
+export type PaymentMethodId = 'instapay' | 'vodafone_cash';
+export type OrderReviewStatus = 'idle' | 'pending_review' | 'approved' | 'rejected';
 
 export interface InSitePaymentPayload {
   orderId: string;
@@ -22,10 +21,7 @@ export interface InSitePaymentPayload {
 
 const ORDER_ID_KEY = 'invite-studio-order-id-v1';
 const PAID_ORDERS_KEY = 'invite-studio-paid-orders-v1';
-const RECEIPTS_KEY = 'invite-studio-receipts-v1';
-
-const ENV = (import.meta as unknown as { env?: Record<string, string> }).env || {};
-const VERIFY_API_URL = ENV.VITE_PAYMENT_VERIFY_URL || '';
+const REVIEW_STATUS_KEY = 'nasj-order-review-status-v1';
 
 export function getOrCreateOrderId(): string {
   try {
@@ -67,57 +63,31 @@ export function markOrderPaid(orderId: string) {
       list.push(orderId);
       window.localStorage.setItem(PAID_ORDERS_KEY, JSON.stringify(list));
     }
+    setOrderReviewStatus(orderId, 'approved');
   } catch {
     /* ignore */
   }
 }
 
-export async function verifyInSitePayment(
-  payload: InSitePaymentPayload,
-): Promise<{ ok: boolean; message?: string }> {
-  if (VERIFY_API_URL) {
-    try {
-      const res = await fetch(VERIFY_API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      if (res.ok) {
-        const data = (await res.json()) as { verified?: boolean; message?: string };
-        if (data.verified) {
-          markOrderPaid(payload.orderId);
-          return { ok: true };
-        }
-        return { ok: false, message: data.message };
-      }
-    } catch {
-      /* fall through to local validated confirmation */
-    }
-  }
-
-  const refClean = payload.transactionRef.replace(/[^A-Z0-9-]/gi, '');
-  if (refClean.length < 5) {
-    return { ok: false };
-  }
-  if (!payload.hasReceiptImage) {
-    return { ok: false };
-  }
-
-  await new Promise((r) => window.setTimeout(r, 650));
-
+export function getOrderReviewStatus(orderId: string): OrderReviewStatus {
+  if (isOrderPaid(orderId)) return 'approved';
   try {
-    const raw = window.localStorage.getItem(RECEIPTS_KEY);
-    const receipts = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
-    receipts[payload.orderId] = {
-      ...payload,
-      verifiedAt: new Date().toISOString(),
-    };
-    window.localStorage.setItem(RECEIPTS_KEY, JSON.stringify(receipts));
+    const raw = window.localStorage.getItem(REVIEW_STATUS_KEY);
+    if (!raw) return 'idle';
+    const map = JSON.parse(raw) as Record<string, OrderReviewStatus>;
+    return map[orderId] || 'idle';
+  } catch {
+    return 'idle';
+  }
+}
+
+export function setOrderReviewStatus(orderId: string, status: OrderReviewStatus) {
+  try {
+    const raw = window.localStorage.getItem(REVIEW_STATUS_KEY);
+    const map = raw ? (JSON.parse(raw) as Record<string, OrderReviewStatus>) : {};
+    map[orderId] = status;
+    window.localStorage.setItem(REVIEW_STATUS_KEY, JSON.stringify(map));
   } catch {
     /* ignore */
   }
-
-  markOrderPaid(payload.orderId);
-  void recordOrderInCloud(payload);
-  return { ok: true };
 }

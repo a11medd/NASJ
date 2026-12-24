@@ -233,109 +233,77 @@ export async function fetchPublishedInvitation(slug: string): Promise<Partial<Li
   }
 }
 
-/**
- * Logs verified direct-transfer order metadata to Supabase `orders` table when configured.
- */
-export async function recordOrderInCloud(payload: InSitePaymentPayload): Promise<void> {
-  if (!isCloudConfigured()) return;
-  try {
-    await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
-      method: 'POST',
-      headers: supabaseHeaders({
-        'Content-Type': 'application/json',
-        Prefer: 'return=minimal',
-      }),
-      body: JSON.stringify({
-        order_id: payload.orderId,
-        method: payload.method,
-        amount_egp: payload.amountEgp,
-        plan_id: payload.planId,
-        customer_name: payload.customerName,
-        customer_contact: payload.customerContact,
-        transaction_ref: payload.transactionRef,
-        has_receipt_image: payload.hasReceiptImage,
-        receipt_url: payload.receiptUrl || null,
-        payment_provider: 'direct_transfer',
-        status: 'verified',
-      }),
-    });
-  } catch {
-    /* non-blocking */
-  }
-}
-
-export interface FawaterkInvoiceResult {
+export interface OrderSubmitResult {
   ok: boolean;
-  checkoutUrl?: string;
-  invoiceId?: string;
-  invoiceKey?: string;
   orderId?: string;
-  code?: string;
-  message?: string;
+  status?: 'pending_review' | 'approved' | 'rejected';
+  telegramSent?: boolean;
+  error?: string;
 }
 
 /**
- * Calls the live Supabase Edge Function `fawaterk-create-invoice` to generate a hosted
- * Fawaterk checkout invoice with server-side authoritative EGP pricing (499 / 899 EGP).
+ * Submits a customer's uploaded payment receipt & transfer reference to the Supabase Edge Function
+ * `order-review`, which records the order as `pending_review` and immediately sends a Telegram
+ * alert (with receipt photo + 1-tap Approve/Reject buttons) to the merchant.
  */
-export async function createFawaterkInvoice(params: {
-  orderId: string;
-  planId: string;
-  customerName: string;
-  customerContact: string;
-  returnUrl?: string;
-}): Promise<FawaterkInvoiceResult> {
+export async function submitOrderForReview(
+  payload: InSitePaymentPayload,
+): Promise<OrderSubmitResult> {
   if (!isCloudConfigured()) {
-    return { ok: false, code: 'CLOUD_NOT_CONFIGURED', message: 'Supabase backend is not configured.' };
+    return { ok: false, error: 'Cloud backend is not configured.' };
   }
   try {
-    const res = await fetch(`${SUPABASE_URL}/functions/v1/fawaterk-create-invoice`, {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/order-review`, {
       method: 'POST',
       headers: supabaseHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({
-        ...params,
-        returnUrl: params.returnUrl || (typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : undefined),
+        orderId: payload.orderId,
+        method: payload.method,
+        planId: payload.planId,
+        customerName: payload.customerName,
+        customerContact: payload.customerContact,
+        transactionRef: payload.transactionRef,
+        receiptUrl: payload.receiptUrl || '',
       }),
     });
-    const data = (await res.json()) as FawaterkInvoiceResult;
+    const data = (await res.json()) as OrderSubmitResult;
     return data;
   } catch (err) {
     return {
       ok: false,
-      code: 'NETWORK_ERROR',
-      message: err instanceof Error ? err.message : 'Network error connecting to Fawaterk Edge Function',
+      error: err instanceof Error ? err.message : 'Network error submitting receipt for review',
     };
   }
 }
 
-export interface FawaterkOrderStatusResult {
+export interface OrderReviewStatusResult {
   ok: boolean;
   orderId?: string;
-  paid: boolean;
-  status: string;
-  paymentMethod?: string;
+  status: 'pending_review' | 'approved' | 'rejected' | 'not_found' | 'error';
+  approved: boolean;
+  reviewedAt?: string | null;
 }
 
 /**
- * Checks whether Fawaterk's cryptographically verified webhook (or live getInvoiceData check)
- * has marked `orderId` as `paid` in Supabase — exposes zero customer PII.
+ * Polls the zero-PII `order-review` Edge Function to check whether the admin has tapped
+ * Approve or Reject in Telegram. Returns `approved: true` ONLY after admin approval.
  */
-export async function checkFawaterkOrderStatus(orderId: string): Promise<FawaterkOrderStatusResult> {
+export async function checkOrderReviewStatus(orderId: string): Promise<OrderReviewStatusResult> {
   if (!isCloudConfigured() || !orderId) {
-    return { ok: false, paid: false, status: 'unconfigured' };
+    return { ok: false, status: 'error', approved: false };
   }
   try {
     const res = await fetch(
-      `${SUPABASE_URL}/functions/v1/fawaterk-create-invoice?order_id=${encodeURIComponent(orderId)}`,
+      `${SUPABASE_URL}/functions/v1/order-review?order_id=${encodeURIComponent(orderId)}`,
       {
         method: 'GET',
         headers: supabaseHeaders(),
       },
     );
-    if (!res.ok) return { ok: false, paid: false, status: 'error' };
-    const data = (await res.json()) as FawaterkOrderStatusResult;
+    if (!res.ok) return { ok: false, status: 'error', approved: false };
+    const data = (await res.json()) as OrderReviewStatusResult;
     return data;
   } catch {
-    return { ok: false, paid: false, status: 'network_error' };
+    return { ok: false, status: 'error', approved: false };
   }
 }

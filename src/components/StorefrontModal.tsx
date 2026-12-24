@@ -385,26 +385,18 @@ export function StorefrontModal({
           </div>
 
           <div className="mt-6 rounded-2xl bg-emerald-50/70 border border-emerald-200 p-4 sm:p-5 space-y-3">
-            <button
-              type="button"
-              onClick={() => setCheckoutMethod('fawaterk')}
-              className="w-full flex items-center justify-between gap-2 rounded-xl bg-[#C45116] text-[#F8F4EC] px-4 py-3 text-xs font-bold hover:brightness-110 shadow-sm cursor-pointer"
-            >
-              <span>{st.s4PayFawaterk}</span>
-              <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10px]">{st.s4AutoUnlockBadge}</span>
-            </button>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() => setCheckoutMethod('instapay')}
-                className="w-full flex items-center justify-center rounded-xl bg-purple-700 text-white px-4 py-2.5 text-xs font-bold hover:bg-purple-800 shadow-sm cursor-pointer"
+                className="w-full flex items-center justify-center rounded-xl bg-purple-700 text-white px-4 py-3 text-xs font-bold hover:bg-purple-800 shadow-sm cursor-pointer"
               >
                 {st.s4PayInstapay}
               </button>
               <button
                 type="button"
                 onClick={() => setCheckoutMethod('vodafone_cash')}
-                className="w-full flex items-center justify-center rounded-xl bg-red-600 text-white px-4 py-2.5 text-xs font-bold hover:bg-red-700 shadow-sm cursor-pointer"
+                className="w-full flex items-center justify-center rounded-xl bg-red-600 text-white px-4 py-3 text-xs font-bold hover:bg-red-700 shadow-sm cursor-pointer"
               >
                 {st.s4PayVf}
               </button>
@@ -420,7 +412,7 @@ export function StorefrontModal({
           pkg={activePkg}
           orderId={orderId}
           onClose={() => setCheckoutMethod(null)}
-          onVerified={() => {
+          onSubmittedForReview={() => {
             onPaymentVerified?.();
             onClose();
           }}

@@ -149,11 +149,15 @@ export interface StudioDict {
   s4OrderTitle: string;
   s4MostPopular: string;
   s4Currency: string;
-  s4PayFawaterk: string;
-  s4AutoUnlockBadge: string;
-  s4DirectTransferLabel: string;
   s4PayInstapay: string;
   s4PayVf: string;
+  s4ReviewPendingTitle: string;
+  s4ReviewPendingBody: string;
+  s4ReviewRecheckBtn: string;
+  s4ReviewChecking: string;
+  s4ReviewRejectedTitle: string;
+  s4ReviewRejectedBody: string;
+  s4ReviewApprovedToast: string;
   s4PayApplePay: string;
   s4PayVisa: string;
   s4LinkTitleLocked: string;
@@ -203,16 +207,7 @@ export interface StudioDict {
   coBadge: string;
   coStep1: string;
   coStep2: string;
-  coFawaterkTitle: string;
-  coFawaterkHint: string;
-  coFawaterkBtn: (price: number) => string;
-  coFawaterkCreating: string;
-  coFawaterkNotReady: string;
-  coFawaterkChecking: string;
-  coFawaterkSuccessToast: string;
-  coFawaterkPendingToast: string;
-  coFawaterkFailToast: string;
-  coFawaterkRecheckBtn: string;
+  coReviewNote: string;
   coInstaTitle: string;
   coVfTitle: string;
   coApplePayTitle: string;
@@ -379,11 +374,15 @@ const AR: StudioDict = {
   s4OrderTitle: 'اختر باقتك وأتمم الدفع عبر الموقع',
   s4MostPopular: 'الأكثر طلبًا',
   s4Currency: 'ج.م',
-  s4PayFawaterk: 'الدفع الإلكتروني الفوري (فواتيرك — محافظ / فوري)',
-  s4AutoUnlockBadge: 'تأكيد آلي فوري ✓',
-  s4DirectTransferLabel: 'أو التحويل المباشر اليدوي (برفع الإيصال):',
   s4PayInstapay: 'ادفع الآن عبر InstaPay',
   s4PayVf: 'ادفع عبر فودافون كاش',
+  s4ReviewPendingTitle: '⏳ تم استلام الإيصال — جاري مراجعة الدفع',
+  s4ReviewPendingBody: 'وصلنا إيصال التحويل بنجاح وجاري مراجعته الآن. فور الموافقة سيُفتح رابط دعوتك تلقائيًا في هذه الصفحة.',
+  s4ReviewRecheckBtn: 'تحديث حالة المراجعة الآن',
+  s4ReviewChecking: 'جاري التحقق...',
+  s4ReviewRejectedTitle: '❌ لم يتم تأكيد إيصال التحويل',
+  s4ReviewRejectedBody: 'يرجى التأكد من إتمام التحويل بالمبلغ الصحيح ثم إعادة رفع صورة إيصال واضحة عبر أزرار الدفع بالأعلى.',
+  s4ReviewApprovedToast: '✅ تمت الموافقة على الدفع — رابط دعوتك جاهز الآن!',
   s4PayApplePay: 'الدفع عبر Apple Pay',
   s4PayVisa: 'الدفع بفيزا / ماستركارد',
   s4LinkTitleLocked: 'رابط الدعوة الدائم',
@@ -427,18 +426,9 @@ const AR: StudioDict = {
   photoUsingDefault: 'تُستخدم صورة المناسبة الافتراضية',
   doneBtn: 'تم',
   coBadge: 'دفع آمن وإتمام الطلب عبر الموقع',
-  coStep1: '١. إتمام عملية الدفع',
-  coStep2: '٢. تأكيد الدفع واستلام رابط دعوتك فورًا',
-  coFawaterkTitle: 'الدفع الإلكتروني الفوري عبر فواتيرك (تأكيد آلي)',
-  coFawaterkHint: 'ادفع بمحفظتك الإلكترونية (فودافون كاش / أورنج / اتصالات) أو فوري — وبمجرد إتمام الدفع يتأكد الموقع آليًا عبر بوابة فواتيرك ويفتح رابط دعوتك فورًا بدون مراجعة يدوية.',
-  coFawaterkBtn: (p) => `المتابعة للدفع الفوري عبر فواتيرك (${p} ج.م)`,
-  coFawaterkCreating: 'جاري تجهيز فاتورة الدفع الآمنة...',
-  coFawaterkNotReady: 'بوابة فواتيرك مفعّلة على السيرفر وتنتظر إدخال مفتاح FAWATERK_API_KEY في Supabase Secrets. يمكنك حاليًا الدفع عبر InstaPay أو فودافون كاش.',
-  coFawaterkChecking: 'جاري التحقق الآلي من إتمام الدفع عبر فواتيرك...',
-  coFawaterkSuccessToast: 'تم تأكيد الدفع آليًا عبر فواتيرك ✓ — رابط دعوتك جاهز الآن!',
-  coFawaterkPendingToast: 'الدفع قيد التأكيد — بمجرد سداد كود فوري أو المحفظة، اضغط «تحديث حالة الدفع» لفتح الرابط فورًا.',
-  coFawaterkFailToast: 'لم تكتمل عملية الدفع — يمكنك المحاولة مجددًا.',
-  coFawaterkRecheckBtn: 'تحديث حالة الدفع الآن',
+  coStep1: '١. إتمام التحويل بالمبلغ المطلوب',
+  coStep2: '٢. ارفع إيصال التحويل لإرسال الطلب للمراجعة',
+  coReviewNote: 'سيتم مراجعة الإيصال وتأكيد التحويل خلال دقائق — وبمجرد الموافقة سيُفتح رابط دعوتك تلقائيًا هنا.',
   coInstaTitle: 'الدفع والتحويل الفوري عبر InstaPay',
   coVfTitle: 'الدفع والتحويل عبر فودافون كاش',
   coApplePayTitle: 'الدفع الآمن عبر Apple Pay',
@@ -460,8 +450,8 @@ const AR: StudioDict = {
   coCardLast4: 'آخر ٤ أرقام بالبطاقة',
   coUploadReceipt: 'ارفع صورة إيصال التحويل (مطلوب للتأكيد)',
   coReceiptUploaded: '✓ تم إرفاق الإيصال:',
-  coConfirmBtn: (p) => `تأكيد الدفع وإتمام الطلب (${p} ج.م)`,
-  coVerifying: 'جاري تأكيد عملية الدفع...',
+  coConfirmBtn: (p) => `إرسال الإيصال للمراجعة (${p} ج.م)`,
+  coVerifying: 'جاري رفع الإيصال وإرسال الطلب للمراجعة...',
   coErrName: 'من فضلك أدخل اسمك الكامل.',
   coErrContact: 'من فضلك أدخل رقم موبايلك أو بريدك الإلكتروني.',
   coErrRef: 'من فضلك أدخل رقم مرجع التحويل الموجود في الإيصال.',
@@ -622,11 +612,15 @@ const EN: StudioDict = {
   s4OrderTitle: 'Choose Plan & Checkout On-Site',
   s4MostPopular: 'Most Popular',
   s4Currency: 'EGP',
-  s4PayFawaterk: 'Instant Auto-Verify Checkout (Fawaterk)',
-  s4AutoUnlockBadge: '100% Auto-Verified ✓',
-  s4DirectTransferLabel: 'Or manual direct transfer (with receipt):',
   s4PayInstapay: 'Pay Now via InstaPay',
   s4PayVf: 'Pay via Vodafone Cash',
+  s4ReviewPendingTitle: '⏳ Receipt Received — Under Review',
+  s4ReviewPendingBody: 'Your transfer receipt was sent for verification. Once approved, your invitation link will unlock automatically right here.',
+  s4ReviewRecheckBtn: 'Check Review Status Now',
+  s4ReviewChecking: 'Checking...',
+  s4ReviewRejectedTitle: '❌ Receipt Could Not Be Verified',
+  s4ReviewRejectedBody: 'Please verify your transfer amount and upload a clear receipt screenshot using the payment buttons above.',
+  s4ReviewApprovedToast: '✅ Payment Approved — Your Invitation Link is Ready!',
   s4PayApplePay: 'Pay with Apple Pay',
   s4PayVisa: 'Pay with Visa / Mastercard',
   s4LinkTitleLocked: 'Permanent Invitation Link',
@@ -670,18 +664,9 @@ const EN: StudioDict = {
   photoUsingDefault: 'Using default occasion photo',
   doneBtn: 'Done',
   coBadge: 'Secure In-Site Checkout',
-  coStep1: '1. Complete Payment',
-  coStep2: '2. Confirm Payment & Unlock Link',
-  coFawaterkTitle: 'Instant Automatic Checkout (Fawaterk)',
-  coFawaterkHint: 'Pay via Mobile Wallets (Vodafone Cash / Orange / Etisalat) or Fawry. Once paid, Fawaterk verifies your payment automatically and unlocks your invitation link immediately.',
-  coFawaterkBtn: (p) => `Pay Instantly via Fawaterk (${p} EGP)`,
-  coFawaterkCreating: 'Creating secure Fawaterk invoice...',
-  coFawaterkNotReady: 'Fawaterk is deployed on the server and awaiting your FAWATERK_API_KEY secret in Supabase. You can use InstaPay or Vodafone Cash in the meantime.',
-  coFawaterkChecking: 'Verifying your Fawaterk payment automatically...',
-  coFawaterkSuccessToast: 'Payment automatically verified via Fawaterk ✓ — your link is ready!',
-  coFawaterkPendingToast: 'Payment pending — once you complete Fawry/wallet payment, click "Check Payment Status" to unlock instantly.',
-  coFawaterkFailToast: 'Payment was not completed — please try again.',
-  coFawaterkRecheckBtn: 'Check Payment Status Now',
+  coStep1: '1. Complete Transfer',
+  coStep2: '2. Upload Receipt for Quick Review',
+  coReviewNote: 'We will review your transfer receipt within minutes — once approved, your invitation link unlocks automatically here.',
   coInstaTitle: 'Direct Transfer via InstaPay',
   coVfTitle: 'Direct Transfer via Vodafone Cash',
   coApplePayTitle: 'Secure Apple Pay Checkout',
@@ -703,8 +688,8 @@ const EN: StudioDict = {
   coCardLast4: 'Card Last 4 Digits',
   coUploadReceipt: 'Upload transfer receipt screenshot (required)',
   coReceiptUploaded: '✓ Receipt uploaded:',
-  coConfirmBtn: (p) => `Confirm Payment & Unlock Link (${p} EGP)`,
-  coVerifying: 'Verifying payment...',
+  coConfirmBtn: (p) => `Submit Receipt for Review (${p} EGP)`,
+  coVerifying: 'Uploading receipt & submitting for review...',
   coErrName: 'Please enter your full name.',
   coErrContact: 'Please enter your phone number or email.',
   coErrRef: 'Please enter the transfer reference number from your receipt.',

@@ -1,9 +1,9 @@
 -- ============================================================================
 -- NASJ (نَسج.) Production Database & Storage Schema for Supabase
 -- Includes:
---   1. Clean short links (https://nasj.eg/?i=karim-nour-4821)
+--   1. Clean short links (https://nasj-seven.vercel.app/?i=karim-nour-4821)
 --   2. Permanent cloud storage for customer photos, custom MP3 audio & receipts
---   3. Persistent order & automatic Fawaterk webhook payment verification
+--   3. Receipt submission & 1-tap Telegram Admin Approval workflow
 -- ============================================================================
 
 -- 1. Published Invitations Table
@@ -37,45 +37,39 @@ create policy "Allow update published invitations"
   using (true)
   with check (true);
 
--- 2. Payment Orders Table (Fawaterk automatic webhook + direct transfer records)
+-- 2. Payment Orders Table (Pending Review -> Telegram Admin Approved / Rejected)
 create table if not exists public.orders (
   order_id text primary key,
-  method text not null check (method in ('fawaterk', 'instapay', 'vodafone_cash', 'apple_pay', 'card')),
+  method text not null check (method in ('instapay', 'vodafone_cash', 'fawaterk', 'apple_pay', 'card')),
   amount_egp integer not null check (amount_egp in (499, 899)),
   plan_id text not null check (plan_id in ('basic', 'vip')),
   customer_name text not null,
   customer_contact text not null,
   transaction_ref text not null,
-  has_receipt_image boolean not null default false,
+  has_receipt_image boolean not null default true,
   receipt_url text,
-  gateway_tx_id text,
-  payment_provider text not null default 'direct_transfer',
-  fawaterk_invoice_id text,
-  fawaterk_invoice_key text,
-  payment_method_detail text,
-  status text not null default 'pending',
-  paid_at timestamptz,
+  payment_provider text not null default 'telegram_review',
+  telegram_message_id bigint,
+  review_note text,
+  status text not null default 'pending_review',
+  reviewed_at timestamptz,
   created_at timestamptz not null default now()
 );
 
-create index if not exists idx_orders_fawaterk_invoice_id
-  on public.orders (fawaterk_invoice_id)
-  where fawaterk_invoice_id is not null;
-
 alter table public.orders enable row level security;
 
--- Anon clients can record pending/direct-transfer submissions, never self-mark gateway 'paid'
--- Public SELECT is intentionally omitted to protect customer PII; Edge Function checks status securely.
+-- Anon clients can never self-approve or read other customers' PII.
+-- All status checks and admin approvals go through Supabase Edge Functions (service_role).
 create policy "Allow order submission"
   on public.orders for insert
   to anon, authenticated
   with check (
-    status in ('pending', 'verified')
+    status = 'pending_review'
     and length(trim(order_id)) >= 6
     and amount_egp in (499, 899)
   );
 
--- 3. Public Media Bucket for Customer Cover Photos, Custom Audio & Receipts
+-- 3. Public Media Bucket for Customer Cover Photos, Custom Audio & Payment Receipts
 insert into storage.buckets (id, name, public)
 values ('nasj-media', 'nasj-media', true)
 on conflict (id) do nothing;

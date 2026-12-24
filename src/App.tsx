@@ -64,17 +64,15 @@ export default function App() {
 
   const isDirectOpen =
     typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('open') === 'true';
-  const hasPaidReturn =
-    typeof window !== 'undefined' && Boolean(new URLSearchParams(window.location.search).get('paid_order'));
   const hasEnvelope = config.plan === 'vip';
   const hasMusic = config.plan === 'vip';
 
-  const [view, setView] = useState<AppView>(() => (isGuestView || isDirectOpen || hasPaidReturn ? 'studio' : 'start'));
+  const [view, setView] = useState<AppView>(() => (isGuestView || isDirectOpen ? 'studio' : 'start'));
   const [studioScreen, setStudioScreen] = useState<StudioScreen>(() => (hasEnvelope && !isDirectOpen ? 'envelope' : 'inside'));
   const [stage, setStage] = useState<Stage>(() => (isDirectOpen || !hasEnvelope ? 'done' : 'sealed'));
   const [ready, setReady] = useState(() => isDirectOpen || !hasEnvelope);
   const [geo, setGeo] = useState(() => computePreviewGeo(isGuestView));
-  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(() => hasPaidReturn);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [paidVersion, setPaidVersion] = useState(0);
   const [onLightSurface, setOnLightSurface] = useState(false);
 

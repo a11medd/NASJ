@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLang } from '../i18n';
-import { checkFawaterkOrderStatus, publishInvitation } from '../lib/cloudBackend';
+import { checkOrderReviewStatus, publishInvitation } from '../lib/cloudBackend';
 import { derivePaletteFromHex } from '../lib/colorTheme';
 import { buildInvitationFaviconDataUrl } from '../lib/favicon';
 import { applyLiveThemeToDom } from '../lib/liveDomTheme';
@@ -14,8 +14,11 @@ import {
 } from '../lib/songLibrary';
 import {
   getOrCreateOrderId,
+  getOrderReviewStatus,
   isOrderPaid,
   markOrderPaid,
+  setOrderReviewStatus,
+  type OrderReviewStatus,
   type PaymentMethodId,
 } from '../lib/paymentGate';
 import {
@@ -124,13 +127,17 @@ export function CustomizerPanel({
   const [songError, setSongError] = useState('');
   const [loadingCuratedId, setLoadingCuratedId] = useState<string | null>(null);
 
-  // In-site checkout modal, payment gate & short-link publisher
+  // In-site checkout modal, admin review polling & short-link publisher
   const [orderId] = useState<string>(() => getOrCreateOrderId());
   const [checkoutMethod, setCheckoutMethod] = useState<PaymentMethodId | null>(null);
   const [publishedUrl, setPublishedUrl] = useState<string>('');
   const [publishing, setPublishing] = useState(false);
-  const [fwBanner, setFwBanner] = useState<{ kind: 'checking' | 'paid' | 'pending' | 'fail'; orderId: string } | null>(null);
-  const paid = useMemo(() => isOrderPaid(orderId), [orderId, paidVersion]);
+  const [reviewStatus, setReviewStatus] = useState<OrderReviewStatus>(() => getOrderReviewStatus(orderId));
+  const [checkingReview, setCheckingReview] = useState(false);
+  const paid = useMemo(
+    () => reviewStatus === 'approved' || isOrderPaid(orderId),
+    [orderId, paidVersion, reviewStatus],
+  );
 
   const update = (patch: Partial<LiveConfig>) => setConfig((prev) => ({ ...prev, ...patch }));
 
@@ -374,77 +381,43 @@ export function CustomizerPanel({
     }
   }, [config, orderId, publishedUrl]);
 
-  const verifyFawaterkOrderNow = useCallback(
-    async (targetOrderId: string, maxAttempts = 1) => {
-      setFwBanner({ kind: 'checking', orderId: targetOrderId });
-      for (let attempt = 0; attempt < maxAttempts; attempt++) {
-        const res = await checkFawaterkOrderStatus(targetOrderId);
-        if (res.ok && res.paid) {
-          markOrderPaid(targetOrderId);
-          if (targetOrderId !== orderId) {
-            markOrderPaid(orderId);
-          }
-          try {
-            window.localStorage.removeItem('nasj-pending-fawaterk-order-v1');
-          } catch {
-            /* ignore */
-          }
-          onPaymentVerified();
-          setFwBanner({ kind: 'paid', orderId: targetOrderId });
-          void getOrPublishShareUrl();
-          return true;
-        }
-        if (attempt < maxAttempts - 1) {
-          await new Promise((r) => window.setTimeout(r, 2400));
-        }
+  const refreshReviewStatus = useCallback(
+    async (showSpinner = false) => {
+      if (showSpinner) setCheckingReview(true);
+      const res = await checkOrderReviewStatus(orderId);
+      if (showSpinner) setCheckingReview(false);
+      if (!res.ok) return;
+
+      if (res.approved || res.status === 'approved') {
+        markOrderPaid(orderId);
+        setReviewStatus('approved');
+        onPaymentVerified();
+        void getOrPublishShareUrl();
+      } else if (res.status === 'rejected') {
+        setOrderReviewStatus(orderId, 'rejected');
+        setReviewStatus('rejected');
+      } else if (res.status === 'pending_review') {
+        setOrderReviewStatus(orderId, 'pending_review');
+        setReviewStatus('pending_review');
       }
-      setFwBanner({ kind: 'pending', orderId: targetOrderId });
-      return false;
     },
     [getOrPublishShareUrl, onPaymentVerified, orderId],
   );
 
-  // Automatically verify Fawaterk return URL (?paid_order=INV-XXXXXX&fw_status=...)
+  // Check server status once on mount if order was previously submitted, and poll every 4s while pending_review
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const params = new URLSearchParams(window.location.search);
-    const returnedOrder = params.get('paid_order');
-    const fwStatus = params.get('fw_status');
-
-    if (returnedOrder) {
-      setStep(4);
-      // Clean query params so refresh won't re-trigger unnecessarily
-      const cleanUrl = `${window.location.pathname}${window.location.hash}`;
-      window.history.replaceState({}, '', cleanUrl);
-
-      if (fwStatus === 'fail') {
-        setFwBanner({ kind: 'fail', orderId: returnedOrder });
-        return;
-      }
-
-      void verifyFawaterkOrderNow(returnedOrder, fwStatus === 'success' ? 5 : 2);
-      return;
-    }
-
-    // If customer had a pending Fawry/Wallet Fawaterk order, check silently once on load
-    try {
-      const pendingOrder = window.localStorage.getItem('nasj-pending-fawaterk-order-v1');
-      if (pendingOrder && !isOrderPaid(orderId)) {
-        void checkFawaterkOrderStatus(pendingOrder).then((res) => {
-          if (res.ok && res.paid) {
-            markOrderPaid(pendingOrder);
-            markOrderPaid(orderId);
-            window.localStorage.removeItem('nasj-pending-fawaterk-order-v1');
-            onPaymentVerified();
-            setFwBanner({ kind: 'paid', orderId: pendingOrder });
-          }
-        });
-      }
-    } catch {
-      /* ignore */
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (reviewStatus !== 'pending_review') return;
+    void refreshReviewStatus(false);
+    const timer = window.setInterval(() => {
+      void refreshReviewStatus(false);
+    }, 4000);
+    const onFocus = () => void refreshReviewStatus(false);
+    window.addEventListener('focus', onFocus);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [reviewStatus, refreshReviewStatus]);
 
   const handleCopyShareLink = async () => {
     if (!paid) return;
@@ -1347,73 +1320,56 @@ export function CustomizerPanel({
                   })}
                 </div>
 
-                {fwBanner && (
-                  <div
-                    className={`rounded-xl border px-3 py-2.5 text-[11px] font-semibold space-y-2 ${
-                      fwBanner.kind === 'paid'
-                        ? 'bg-emerald-100 border-emerald-300 text-emerald-950'
-                        : fwBanner.kind === 'fail'
-                          ? 'bg-red-50 border-red-200 text-red-900'
-                          : 'bg-amber-50 border-amber-200 text-amber-950'
-                    }`}
-                  >
-                    <p>
-                      {fwBanner.kind === 'checking'
-                        ? st.coFawaterkChecking
-                        : fwBanner.kind === 'paid'
-                          ? st.coFawaterkSuccessToast
-                          : fwBanner.kind === 'fail'
-                            ? st.coFawaterkFailToast
-                            : st.coFawaterkPendingToast}
-                    </p>
-                    {fwBanner.kind === 'pending' && (
-                      <button
-                        type="button"
-                        onClick={() => void verifyFawaterkOrderNow(fwBanner.orderId, 2)}
-                        className="rounded-lg bg-[#182437] text-[#F8F4EC] px-3 py-1.5 text-[10.5px] font-bold hover:brightness-110 cursor-pointer"
-                      >
-                        {st.coFawaterkRecheckBtn}
-                      </button>
-                    )}
+                {reviewStatus === 'pending_review' && (
+                  <div className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-3 text-[11px] space-y-2">
+                    <p className="font-bold text-amber-950">{st.s4ReviewPendingTitle}</p>
+                    <p className="text-amber-900 leading-relaxed">{st.s4ReviewPendingBody}</p>
+                    <button
+                      type="button"
+                      disabled={checkingReview}
+                      onClick={() => void refreshReviewStatus(true)}
+                      className="rounded-lg bg-[#182437] text-[#F8F4EC] px-3 py-1.5 text-[10.5px] font-bold hover:brightness-110 disabled:opacity-60 cursor-pointer"
+                    >
+                      {checkingReview ? st.s4ReviewChecking : st.s4ReviewRecheckBtn}
+                    </button>
+                  </div>
+                )}
+
+                {reviewStatus === 'rejected' && (
+                  <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-[11px] space-y-1">
+                    <p className="font-bold text-red-900">{st.s4ReviewRejectedTitle}</p>
+                    <p className="text-red-800 leading-relaxed">{st.s4ReviewRejectedBody}</p>
+                  </div>
+                )}
+
+                {reviewStatus === 'approved' && (
+                  <div className="rounded-xl border border-emerald-300 bg-emerald-100 px-3 py-2 text-[11px] font-bold text-emerald-950">
+                    {st.s4ReviewApprovedToast}
                   </div>
                 )}
 
                 <div className="space-y-2 pt-1">
                   <button
                     type="button"
-                    onClick={() => setCheckoutMethod('fawaterk')}
-                    className="w-full rounded-xl bg-[#C45116] text-[#F8F4EC] px-3.5 py-3 text-xs font-bold hover:brightness-110 shadow-sm cursor-pointer space-y-1 text-start"
+                    onClick={() => setCheckoutMethod('instapay')}
+                    className="w-full flex items-center justify-between rounded-xl bg-purple-700 text-white px-4 py-2.5 text-xs font-bold hover:bg-purple-800 shadow-sm cursor-pointer"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span>{st.s4PayFawaterk}</span>
-                      <span className="shrink-0 text-[11px] opacity-95">
-                        {selectedPkg.priceEgp} {st.s4Currency}
-                      </span>
-                    </div>
-                    <span className="inline-block rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold">
-                      {st.s4AutoUnlockBadge}
+                    <span>{st.s4PayInstapay}</span>
+                    <span className="text-[11px] opacity-90">
+                      {selectedPkg.priceEgp} {st.s4Currency}
                     </span>
                   </button>
 
-                  <p className="text-[10px] font-semibold text-stone-500 pt-1">{st.s4DirectTransferLabel}</p>
-
-                  <div className="grid grid-cols-2 gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setCheckoutMethod('instapay')}
-                      className="w-full flex items-center justify-center rounded-xl bg-purple-700 text-white px-2.5 py-2 text-[11px] font-bold hover:bg-purple-800 shadow-xs cursor-pointer"
-                    >
-                      InstaPay
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setCheckoutMethod('vodafone_cash')}
-                      className="w-full flex items-center justify-center rounded-xl bg-red-600 text-white px-2.5 py-2 text-[11px] font-bold hover:bg-red-700 shadow-xs cursor-pointer"
-                    >
-                      {isAr ? 'فودافون كاش' : 'Vodafone Cash'}
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setCheckoutMethod('vodafone_cash')}
+                    className="w-full flex items-center justify-between rounded-xl bg-red-600 text-white px-4 py-2.5 text-xs font-bold hover:bg-red-700 shadow-sm cursor-pointer"
+                  >
+                    <span>{st.s4PayVf}</span>
+                    <span className="text-[11px] opacity-90">
+                      {selectedPkg.priceEgp} {st.s4Currency}
+                    </span>
+                  </button>
                 </div>
               </div>
 
@@ -1540,9 +1496,9 @@ export function CustomizerPanel({
             pkg={selectedPkg}
             orderId={orderId}
             onClose={() => setCheckoutMethod(null)}
-            onVerified={() => {
-              onPaymentVerified();
-              void getOrPublishShareUrl();
+            onSubmittedForReview={() => {
+              setReviewStatus('pending_review');
+              setStep(4);
             }}
           />
         </Suspense>
